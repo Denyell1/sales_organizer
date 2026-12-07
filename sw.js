@@ -16,8 +16,9 @@ async function limparAntigos() {
 }
 async function redeDepoisCache(req) {
   const c = await caches.open(CACHE);
+  const daqui = new URL(req.url).origin === self.location.origin;
   try {
-    const r = await fetch(req);
+    const r = daqui ? await fetch(req.url, { cache: "no-cache", credentials: "same-origin" }) : await fetch(req);
     if (r.ok || r.type === "opaque") await c.put(req, r.clone());
     return r;
   } catch (e) {

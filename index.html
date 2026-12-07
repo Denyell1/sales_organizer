@@ -935,20 +935,33 @@ function viewAuth() {
     (criar ? "" : '<button class="link" type="button" data-act="forgot">Esqueci a senha</button>') + "</form></section>";
 }
 function actAuthMode(b) { state.authMode = b.getAttribute("data-v"); state.authMsg = ""; state.authEmail = inputVal("aEmail"); renderView(); }
+// A conta é criada já confirmada pela função "cadastro" do Supabase, sem depender de e-mail.
+async function criarConta(email, pass) {
+  let r;
+  try {
+    r = await fetch(CFG.supabaseUrl + "/functions/v1/cadastro", { method: "POST", body: JSON.stringify({ email: email, senha: pass }) });
+  } catch (e) { return "Não deu pra criar a conta agora. Confira a internet e tente de novo."; }
+  if (r.ok) return "";
+  let corpo = null;
+  try { corpo = await r.json(); } catch (e) { noop(); }
+  const cod = corpo && corpo.erro;
+  if (cod === "ja_existe") return "Esse e-mail já tem conta. Use Já tenho conta.";
+  if (cod === "email_invalido") return "Esse e-mail não parece válido.";
+  if (cod === "senha_curta") return "A senha precisa ter entre 6 e 72 caracteres.";
+  return "Não deu pra criar a conta (" + (cod || "erro " + r.status) + "). Tente de novo.";
+}
 async function doAuth(form) {
   const email = inputVal("aEmail").trim(), pass = inputVal("aPass"), btn = form.querySelector('button[type="submit"]');
   state.authEmail = email;
   if (!email || pass.length < 6) { state.authMsg = "Preencha o e-mail e uma senha de pelo menos 6 caracteres."; renderView(); return; }
   btn.disabled = true;
-  const volta = location.origin + location.pathname + (state.convite ? "?convite=" + encodeURIComponent(state.convite) : "");
+  if (state.authMode === "criar") {
+    const falha = await criarConta(email, pass);
+    if (falha) { state.authMsg = falha; renderView(); return; }
+  }
   let r;
-  try {
-    r = state.authMode === "criar"
-      ? await state.sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: volta } })
-      : await state.sb.auth.signInWithPassword({ email: email, password: pass });
-  } catch (e) { r = { error: e }; }
+  try { r = await state.sb.auth.signInWithPassword({ email: email, password: pass }); } catch (e) { r = { error: e }; }
   if (r.error) { state.authMsg = authError(r.error.message); renderView(); return; }
-  if (state.authMode === "criar" && !(r.data && r.data.session)) { state.authMsg = "Conta criada. Abra o link que mandamos pro seu e-mail e depois entre aqui."; state.authMode = "entrar"; renderView(); return; }
   state.authMsg = "";
 }
 async function actForgot() {
