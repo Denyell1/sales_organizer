@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4EFE9">
+<title>Organizador de Vendas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* VOICE: rápido e claro, como a caderneta da banca
+   IDEA: o caixa da feira ao vivo, que já sabe de quem é cada real
+   PICTURE: o total da feira grande e a fatia de cada pessoa logo abaixo
+   COLOUR and TYPE: terracota sobre areia; Sora nos números, Inter no texto
+   LAYOUT: uma coluna de celular, cartões empilhados, abas embaixo */
+:root {
+  --bg: #F4EFE9; --surface: #FFFFFF; --surface-2: #F8F4EF; --ink: #221A14; --muted: #6E6158; --line: #E6DDD3;
+  --accent: #B4501A; --accent-soft: #F8E4D6; --ok: #0B7A55; --ok-soft: #DCF0E6; --warn: #A9640A; --warn-soft: #FAEED6; --bad: #C0392F; --bad-soft: #FBE3E0;
+  --font-display: "Sora", "Inter", system-ui, sans-serif; --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --radius: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14100D; --surface: #1D1814; --surface-2: #241E19; --ink: #F1E9E2; --muted: #A89A8F; --line: #342B24; --accent: #F08A4B; --accent-soft: #3D2516; --ok: #3CC28D; --ok-soft: #15342A; --warn: #E3A23C; --warn-soft: #3A2B12; --bad: #EF6A5D; --bad-soft: #3C1C19; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14100D; --surface: #1D1814; --surface-2: #241E19; --ink: #F1E9E2; --muted: #A89A8F; --line: #342B24; --accent: #F08A4B; --accent-soft: #3D2516; --ok: #3CC28D; --ok-soft: #15342A; --warn: #E3A23C; --warn-soft: #3A2B12; --bad: #EF6A5D; --bad-soft: #3C1C19; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; overflow-x: clip; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.app { max-width: 480px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-top: env(safe-area-inset-top, 0px); padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Cor de cada pessoa da banca */
+.c0 { --c-bg: #DCE8FB; --c-fg: #1F4FA8; } .c1 { --c-bg: #EADFF8; --c-fg: #6B3FA0; } .c2 { --c-bg: #D5F0EC; --c-fg: #0F6B60; } .c3 { --c-bg: #F8DCEC; --c-fg: #A2266A; }
+.c4 { --c-bg: #FAEBC8; --c-fg: #8A5A00; } .c5 { --c-bg: #DDF0DA; --c-fg: #2F6B25; } .c6 { --c-bg: #FADBD6; --c-fg: #A8322A; } .c7 { --c-bg: #E3E7EC; --c-fg: #3F4B5A; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .c0 { --c-bg: #1B2B45; --c-fg: #9EC0FA; } :root:not([data-theme="light"]) .c1 { --c-bg: #2E2142; --c-fg: #C9AEF0; }
+  :root:not([data-theme="light"]) .c2 { --c-bg: #123631; --c-fg: #7FD6C8; } :root:not([data-theme="light"]) .c3 { --c-bg: #3D1A2E; --c-fg: #F29AC9; }
+  :root:not([data-theme="light"]) .c4 { --c-bg: #3A2D10; --c-fg: #EFC46A; } :root:not([data-theme="light"]) .c5 { --c-bg: #1C3318; --c-fg: #9FD68F; }
+  :root:not([data-theme="light"]) .c6 { --c-bg: #3E1B17; --c-fg: #F3A196; } :root:not([data-theme="light"]) .c7 { --c-bg: #262C33; --c-fg: #B5C0CC; }
+}
+</style>
+</head>
+<body>
+
+<style>
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 14px 10px; }
+.brand { font-family: var(--font-display); font-weight: 600; font-size: 17px; letter-spacing: -0.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-r { display: flex; align-items: center; gap: 4px; flex: none; min-width: 0; }
+.fpill { max-width: 52vw; min-height: 36px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fpill:hover { background: var(--surface-2); }
+.icon-btn { width: 36px; height: 36px; border-radius: 999px; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+.icon-btn svg { width: 20px; height: 20px; }
+.syncbar { margin: 0 0 12px; padding: 9px 12px; border-radius: 12px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 600; }
+</style>
+<div class="app">
+  <header class="top">
+    <div class="brand" id="brand">Vendas</div>
+    <div class="top-r">
+      <button class="fpill" id="feiraBtn" data-act="feiras" hidden>…</button>
+      <a class="icon-btn" id="gear" href="#ajustes" aria-label="Ajustes" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></a>
+    </div>
+  </header>
+  <div class="syncbar" id="sync" role="status" hidden></div>
+
+<style>
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--surface); border-radius: var(--radius); padding: 18px; border: 1px solid var(--line); min-width: 0; }
+.label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.hero .big { font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 11vw, 44px); letter-spacing: -0.03em; line-height: 1.1; margin-top: 6px; }
+.pos { color: var(--ok); } .neg { color: var(--bad); }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 600; margin-top: 12px; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); } .chip.warn { background: var(--warn-soft); color: var(--warn); } .chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip.live::before { animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.stat .v { font-weight: 600; font-size: 15px; margin-top: 2px; }
+.bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
+.bar > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.bar > i.p { background: var(--c-fg); }
+.card h2 { font-family: var(--font-display); font-size: 16px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.link { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; padding: 4px 0; }
+.note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.notice { font-size: 14px; color: var(--muted); margin: 0; }
+.list { display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding-block: 10px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.day { font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; background: var(--surface-2); border-radius: 10px; padding: 6px 0; line-height: 1.15; }
+.day b { display: block; font-family: var(--font-display); font-size: 14px; color: var(--ink); }
+.desc-btn { display: block; width: 100%; min-width: 0; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.desc-btn .t { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desc-btn .c { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amt { font-weight: 600; text-align: right; }
+.empty { color: var(--muted); font-size: 14px; padding-block: 8px; margin: 0; }
+.seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; gap: 4px; }
+.seg.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seg button { border: 0; background: transparent; border-radius: 10px; padding: 10px 2px; font: inherit; font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.loan { padding-block: 12px; border-top: 1px solid var(--line); }
+.loan:first-of-type { border-top: 0; padding-top: 4px; }
+.loan-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.loan-top .t { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.loan-sub { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.btn { border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; padding: 12px 16px; min-height: 44px; cursor: pointer; white-space: nowrap; }
+.btn.ghost { background: var(--surface-2); color: var(--ink); }
+.btn.danger { background: var(--bad-soft); color: var(--bad); }
+.btn.small { min-height: 36px; padding: 8px 12px; font-size: 14px; }
+.btn:disabled { opacity: .6; cursor: progress; }
+.skel { background: linear-gradient(90deg, var(--surface-2), var(--line), var(--surface-2)); background-size: 200% 100%; border-radius: 10px; animation: sh 1.4s infinite linear; }
+@keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.set-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 12px; border-top: 1px solid var(--line); }
+.set-row:first-of-type { border-top: 0; padding-top: 2px; }
+.set-row .t { font-weight: 600; }
+.set-row .c { font-size: 13px; color: var(--muted); }
+.wiz { padding: 22px 18px; }
+.dots { display: flex; gap: 6px; margin-bottom: 18px; }
+.dots i { flex: 1; height: 5px; border-radius: 999px; background: var(--line); }
+.dots i.on { background: var(--accent); }
+.wiz h1 { font-family: var(--font-display); font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 6px; text-wrap: balance; }
+.wiz .lead { color: var(--muted); margin: 0 0 18px; }
+.wiz-actions { display: flex; gap: 10px; margin-top: 20px; }
+.wiz-actions .btn { flex: 1; }
+.erow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); margin-bottom: 10px; position: relative; }
+.erow .wide { grid-column: 1 / -1; }
+.erow .del { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1; }
+.erow .del:hover { background: var(--bad-soft); color: var(--bad); }
+.erow .wide:first-child { padding-right: 34px; }
+.add { width: 100%; border: 1.5px dashed var(--line); background: transparent; color: var(--accent); border-radius: 14px; padding: 12px; min-height: 44px; font: inherit; font-weight: 600; cursor: pointer; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label, .field .flabel, .flabel { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field input, .field select, .field textarea { font: inherit; font-size: 16px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; min-width: 0; }
+.sheet .field input, .sheet .field select { background: var(--surface-2); }
+.field input.money { font-family: var(--font-display); font-weight: 600; }
+.fields { display: flex; flex-direction: column; gap: 14px; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.privacy { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--ink); font-size: 13px; margin-top: 18px; }
+.privacy svg { width: 18px; height: 18px; flex: none; color: var(--accent); margin-top: 1px; }
+.pp { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600; background: var(--c-bg); color: var(--c-fg); border: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+button.pp { font: inherit; font-size: 14px; font-weight: 600; padding: 9px 13px; cursor: pointer; }
+button.pp[aria-pressed="true"] { background: var(--c-fg); color: var(--surface); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c-fg); flex: none; }
+.pl { padding-block: 12px; border-top: 1px solid var(--line); }
+.pl:first-of-type { border-top: 0; padding-top: 2px; }
+.pl-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pl-sub { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; }
+.pl-res { margin-top: 6px; font-size: 14px; font-weight: 600; }
+.tr { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding-block: 10px; border-top: 1px solid var(--line); }
+.tr:first-of-type { border-top: 0; }
+.tr.feito .t, .tr.feito .amt { color: var(--muted); text-decoration: line-through; }
+.check { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line); background: transparent; display: grid; place-items: center; cursor: pointer; color: transparent; }
+.check svg { width: 16px; height: 16px; }
+.tr.feito .check { background: var(--ok); border-color: var(--ok); color: #fff; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th { font-size: 12px; color: var(--muted); font-weight: 600; text-align: right; padding: 6px 4px; }
+.tbl td { text-align: right; padding: 8px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl small { display: block; color: var(--muted); font-size: 11px; }
+.prow-btn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 11px 0; font: inherit; color: inherit; cursor: pointer; }
+.prow-btn:first-of-type { border-top: 0; }
+.prow-btn .t { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow-btn .c { grid-column: 1; font-size: 12px; color: var(--muted); }
+.prow-btn .amt { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+.code { font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: .12em; }
+.inline { display: flex; gap: 10px; align-items: flex-end; }
+.inline .field { flex: 1; }
+</style>
+  <main id="view" class="stack" aria-live="polite">
+    <section class="card hero">
+      <div class="label">Abrindo</div>
+      <div class="skel" style="height:44px;width:70%;margin-top:10px"></div>
+      <div class="skel" style="height:24px;width:40%;margin-top:14px"></div>
+    </section>
+  </main>
+</div>
+
+<style>
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+.tabs nav { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+.tabs a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding-block: 10px 8px; color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; }
+.tabs a svg { width: 22px; height: 22px; }
+.tabs a[aria-current="page"] { color: var(--accent); }
+.fab { position: fixed; z-index: 7; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); right: max(calc(16px + env(safe-area-inset-right, 0px)), calc(50% - 224px)); border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; font-size: 16px; padding: 15px 22px; display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.fab svg { width: 18px; height: 18px; }
+.overlay { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 480px; max-height: 94%; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 24px 24px 0 0; padding: 18px max(18px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.sheet > * { flex-shrink: 0; }
+.sheet h2 { font-family: var(--font-display); font-size: 18px; margin: 0; }
+.sheet h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.sec { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips.mini { gap: 6px; }
+.chips.mini button.pp { padding: 6px 11px; font-size: 13px; }
+.chips > button:not(.pp) { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: 9px 13px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.chips > button:not(.pp)[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.toggle small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
+.toggle b { font-weight: 600; }
+.mods { display: flex; flex-direction: column; gap: 8px; }
+.sheet-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.toast { position: fixed; left: 50%; bottom: calc(140px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 500; max-width: calc(100% - 32px); z-index: 40; }
+/* Nova venda */
+.prods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 236px; overflow-y: auto; }
+.prod { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 1px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 9px 11px; font: inherit; color: var(--ink); cursor: pointer; min-width: 0; }
+.prod .pn { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prod .pm { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); min-width: 0; overflow: hidden; white-space: nowrap; }
+.prod.on { border-color: var(--accent); background: var(--accent-soft); }
+.cart { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; background: var(--surface-2); }
+.cart-top { display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 6px; align-items: center; }
+.cart input:not([type=checkbox]), .pay input:not([type=checkbox]), .pay select, .disc input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; min-width: 0; }
+.sheet .pay .field input, .sheet .pay .field select, .sheet .disc .field input { background: var(--surface); }
+.cart input.money, .pay input.money { font-family: var(--font-display); font-weight: 600; }
+.cart-bot { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; }
+.qty { display: flex; align-items: center; gap: 6px; }
+.qty button { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 20px; font-weight: 600; cursor: pointer; }
+.qty span { min-width: 22px; text-align: center; font-weight: 600; }
+.cart .sub { font-weight: 600; min-width: 74px; text-align: right; }
+.xbtn { width: 36px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+.xbtn:hover { background: var(--bad-soft); color: var(--bad); }
+.disc { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; align-items: end; }
+.tot { padding: 14px; border-radius: 16px; background: var(--accent-soft); display: flex; flex-direction: column; gap: 4px; }
+.tot-row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.tot-big { font-family: var(--font-display); font-size: 24px; font-weight: 700; }
+.pay { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; background: var(--surface-2); }
+.pay-head { display: flex; justify-content: space-between; align-items: center; }
+.pay .toggle { background: var(--surface); }
+.rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rates .field input { padding: 9px 10px; font-size: 15px; }
+.plist { display: flex; flex-direction: column; gap: 8px; }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
+.mt { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.mt input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
+.prow .pp { justify-self: start; }
+.pick { display: flex; flex-direction: column; gap: 8px; }
+.pick-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--surface-2); }
+.pick-row.on { background: var(--accent-soft); }
+.pick-row .desc-btn { padding-block: 6px; }
+</style>
+<button class="fab" id="fab" data-act="vender" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Vender</button>
+<div class="tabs" id="tabs" hidden>
+  <nav aria-label="Telas">
+    <a href="#feira" data-tab="feira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h17L19 4.5H5z"/><path d="M5 10v9.5h14V10"/><path d="M10 19.5v-5h4v5"/></svg>Feira</a>
+    <a href="#vendas" data-tab="vendas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Vendas</a>
+    <a href="#produtos" data-tab="produtos" id="tabProd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5V4h8.5l9.5 9.5-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg>Produtos</a>
+    <a href="#taxas" data-tab="taxas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Taxas</a>
+    <a href="#acerto" data-tab="acerto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg>Acerto</a>
+  </nav>
+</div>
+<div id="sheetRoot"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+{
+const TABLE = "registros";
+const PAGINA = 1000;
+const TABS = ["feira", "vendas", "produtos", "taxas", "acerto", "ajustes"];
+const MEIOS = ["debito", "credito", "pix", "dinheiro"];
+const MEIO_NOME = { debito: "Débito", credito: "Crédito", pix: "Pix", dinheiro: "Dinheiro" };
+const TIPOS = ["config", "pessoa", "produto", "maquina", "feira", "venda"];
+// Taxas da InfinitePay para Visa e Mastercard, faixa de até R$ 20 mil por mês, recebendo em 1 dia útil.
+const INFINITEPAY = { debito: 1.37, pix: 0, credito: [3.15, 5.39, 6.12, 6.85, 7.57, 8.28, 8.99, 9.69, 10.38, 11.06, 11.74, 12.4] };
+const MODELOS = [["infinitepay", "Taxas da InfinitePay"], ["zero", "Sem taxa, preencho depois"]];
+const MODS = [
+  { k: "produtos", t: "Cadastro de produtos", s: "Escolhe as peças numa lista, com preço e dono já preenchidos" },
+  { k: "parcelas", t: "Parcelamento no crédito", s: "De 2x a 12x, com a taxa de cada parcela" },
+  { k: "repasse", t: "Cliente paga a taxa", s: "Calcula quanto cobrar pra receber o valor cheio" },
+  { k: "custos", t: "Custos da feira", s: "Mesa, transporte e outros gastos divididos no acerto" },
+  { k: "comissao", t: "Comissão de quem vende pelos outros", s: "Uma parte das peças de quem não foi fica com quem vendeu" }
+];
+const MODS_DEFAULT = { produtos: true, parcelas: true, repasse: true, custos: true, comissao: false };
+const STEPS = [
+  { id: "banca", t: "Vamos montar a banca", s: "Leva uns 3 minutos. Tudo pode ser mudado depois." },
+  { id: "pessoas", t: "Quem vende junto", s: "Comece por você. Inclua também quem manda peças mas nem sempre vai à feira." },
+  { id: "maquinas", t: "Maquininhas e contas", s: "Onde o dinheiro do cartão entra. A taxa de cada parcela dá pra ajustar depois na aba Taxas." },
+  { id: "produtos", mod: "produtos", t: "Produtos", s: "Cadastre algumas peças agora ou pule e cadastre depois na aba Produtos." },
+  { id: "feira", t: "Primeira feira", s: "Diga quem participa e quem vai estar lá vendendo. Quem não for continua tendo as peças vendidas pelos outros." }
+];
+const LIST_FIELDS = {
+  pessoas: [{ k: "nome", l: "Nome", type: "text", ph: "Ex.: Tati", wide: true }],
+  maquinas: [{ k: "nome", l: "Nome", type: "text", ph: "Ex.: InfinitePay da Tati", wide: true }, { k: "dona", l: "De quem", type: "pessoa" }, { k: "modelo", l: "Taxas", type: "modelo" }],
+  produtos: [{ k: "nome", l: "Produto", type: "text", ph: "Ex.: Chaveiro clicker", wide: true }, { k: "dono", l: "De quem", type: "pessoa" }, { k: "preco", l: "Preço", type: "money" }]
+};
+const ADD_LABEL = { pessoas: "Adicionar pessoa", maquinas: "Adicionar maquininha", produtos: "Adicionar produto" };
+const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+const state = {
+  sb: null, uid: null, email: "", authReady: false, authMode: "entrar", authMsg: "", authEmail: "", recovery: false, setupErr: false,
+  bancas: null, banca: null, membros: [], bancaMsg: "", convite: conviteDaUrl(),
+  reg: emptyReg(), loaded: false, loadErr: null, offline: false, carregando: false, buffer: [], feirasCarregadas: {}, lastLoad: 0,
+  feira: null, eu: null, euPerguntado: false,
+  queue: {}, seq: Date.now() * 1000, flushing: false, flushTimer: null, syncErr: null,
+  chan: null, live: false, caiu: false, online: [],
+  step: null, draft: null, sheet: null, tab: tabFromHash(), filtro: "todas", dia: "todos", pq: "", sim: { valor: "100", maq: null },
+  renderTimer: null, snapTimer: null
+};
+let toastTimer = null;
+
+/* ---------- Utilidades ---------- */
+function emptyReg() { return { config: {}, pessoa: {}, produto: {}, maquina: {}, feira: {}, venda: {} }; }
+function noop() {}
+function escChar(c) { return ESC[c]; }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, escChar); }
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function rid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+function cents(v) { return Math.round((Number(v) || 0) * 100); }
+function reais(c) { return Math.round(c) / 100; }
+function money(n) { return brl.format(n || 0); }
+function moneyC(c) { return brl.format((c || 0) / 100); }
+function pct(n) { return String(Math.round((Number(n) || 0) * 100) / 100).replace(".", ",") + "%"; }
+function fmtInput(n) { return n ? String(Math.round(n * 100) / 100).replace(".", ",") : ""; }
+function fmtNum(n) { return String(Math.round((Number(n) || 0) * 100) / 100).replace(".", ","); }
+function numBR(n) { return (Math.round((Number(n) || 0) * 100) / 100).toFixed(2).replace(".", ","); }
+function parseValor(s) {
+  let raw = String(s == null ? "" : s).trim().replace(/\s|R\$|%/g, "");
+  if (!raw) return 0;
+  if (raw.indexOf(",") !== -1) raw = raw.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(raw)) raw = raw.replace(/\./g, "");
+  const v = parseFloat(raw.replace(/[^\d.\-]/g, ""));
+  return isNaN(v) ? 0 : Math.round(v * 100) / 100;
+}
+function parsePct(s) { return Math.max(0, Math.min(99, parseValor(s))); }
+function parseIntSafe(s, def) { const n = parseInt(s, 10); return isNaN(n) ? def : n; }
+function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+function isoDia(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function todayISO() { return isoDia(new Date()); }
+function dataDe(iso) { const p = String(iso || "").split("-"); return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)); }
+function diffDias(a, b) { return Math.round((dataDe(b) - dataDe(a)) / 86400000); }
+function ddmm(iso) { const d = dataDe(iso); return isNaN(d) ? "" : pad(d.getDate()) + "/" + pad(d.getMonth() + 1); }
+function semana(iso) { const d = dataDe(iso); return isNaN(d) ? "" : SEMANA[d.getDay()]; }
+function hora(iso) { const d = new Date(iso); return isNaN(d) ? "" : pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function validISO(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")); }
+function multiDia(f) { return !!(f && validISO(f.inicio) && validISO(f.fim) && f.fim > f.inicio); }
+function periodo(f) {
+  if (!f || !validISO(f.inicio)) return "";
+  if (!multiDia(f)) return semana(f.inicio) + ", " + ddmm(f.inicio);
+  return ddmm(f.inicio) + " a " + ddmm(f.fim);
+}
+function dentroDaFeira(f, dia) { return multiDia(f) && dia >= f.inicio && dia <= f.fim; }
+function diaLabel(f, dia) {
+  const base = semana(dia) + " " + ddmm(dia);
+  return dentroDaFeira(f, dia) ? "Dia " + (diffDias(f.inicio, dia) + 1) + " · " + base : base;
+}
+function diaCurto(f, dia) { return dentroDaFeira(f, dia) ? "dia " + (diffDias(f.inicio, dia) + 1) : ddmm(dia); }
+function diasDaFeira(f) {
+  const out = [];
+  if (!f || !validISO(f.inicio)) return out;
+  const fim = validISO(f.fim) && f.fim >= f.inicio ? f.fim : f.inicio;
+  let d = dataDe(f.inicio);
+  while (out.length < 14) {
+    const iso = isoDia(d);
+    out.push(iso);
+    if (iso >= fim) break;
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  }
+  return out;
+}
+function quandoDe(dia, hhmm) {
+  const p = String(hhmm || "").split(":"), d = dataDe(dia);
+  d.setHours(parseIntSafe(p[0], 12), parseIntSafe(p[1], 0), new Date().getSeconds(), 0);
+  return d.toISOString();
+}
+function tabFromHash() { const h = (location.hash || "").replace("#", ""); return TABS.indexOf(h) !== -1 ? h : "feira"; }
+function conviteDaUrl() { try { return new URLSearchParams(location.search).get("convite"); } catch (e) { return null; } }
+function errMsg(e) { return (e && (e.message || e.code)) || "erro desconhecido"; }
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { noop(); } }
+function lsJson(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+function setHtml(id, h) { const e = document.getElementById(id); if (e) e.innerHTML = h; }
+function inputVal(id) { const e = document.getElementById(id); return e ? e.value : ""; }
+function byFracDesc(a, b) { return b[0] - a[0] || a[1] - b[1]; }
+function byValorDesc(a, b) { return b.v - a.v; }
+function byOrdem(a, b) { return (a.ordem || 0) - (b.ordem || 0) || String(a.nome).localeCompare(String(b.nome), "pt-BR"); }
+function byNome(a, b) { return String(a.nome).localeCompare(String(b.nome), "pt-BR"); }
+function byQuandoDesc(a, b) { return String(b.quando).localeCompare(String(a.quando)); }
+function byFeiraDesc(a, b) { return String(b.inicio).localeCompare(String(a.inicio)) || String(b.id).localeCompare(String(a.id)); }
+function byProduto(a, b) { return ordemP(a.dono) - ordemP(b.dono) || byNome(a, b); }
+
+function toast(msg) {
+  const old = document.querySelector(".toast");
+  if (old) old.remove();
+  const t = document.createElement("div");
+  t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+  document.body.appendChild(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(removeToast, 3400);
+}
+function removeToast() { const t = document.querySelector(".toast"); if (t) t.remove(); }
+
+/* ---------- Leitura dos registros ---------- */
+function ativos(tipo) {
+  const m = state.reg[tipo], out = [];
+  for (const id of Object.keys(m)) if (!m[id].apagado) out.push(m[id]);
+  return out;
+}
+function mods() { const c = state.reg.config.config; return Object.assign({}, MODS_DEFAULT, c && c.modulos); }
+function pessoasAtivas() { return ativos("pessoa").sort(byOrdem); }
+function maquinas() { return ativos("maquina").sort(byNome); }
+function produtos() { return ativos("produto").sort(byProduto); }
+function feiras() { return ativos("feira").sort(byFeiraDesc); }
+function nomeP(id) { const p = state.reg.pessoa[id]; return p ? p.nome : "Sem dono"; }
+function corP(id) { const p = state.reg.pessoa[id]; return p ? (parseIntSafe(p.cor, 0) % 8 + 8) % 8 : 7; }
+function ordemP(id) { const p = state.reg.pessoa[id]; return p ? p.ordem || 0 : 999; }
+function feiraAtual() { const f = state.feira ? state.reg.feira[state.feira] : null; return f && !f.apagado ? f : null; }
+function participantes(f) {
+  const ids = f && Array.isArray(f.participantes) && f.participantes.length ? f.participantes : null, out = [];
+  for (const p of pessoasAtivas()) if (!ids || ids.indexOf(p.id) !== -1) out.push(p);
+  return out;
+}
+function presentes(f) {
+  const ids = f && Array.isArray(f.presentes) && f.presentes.length ? f.presentes : null, out = [];
+  for (const p of participantes(f)) if (!ids || ids.indexOf(p.id) !== -1) out.push(p);
+  return out.length ? out : participantes(f);
+}
+function estaPresente(f, id) { return !f || !Array.isArray(f.presentes) || !f.presentes.length || f.presentes.indexOf(id) !== -1; }
+function vendasDaFeira(fid) {
+  const out = [];
+  for (const v of ativos("venda")) if (v.feira === fid) out.push(v);
+  return out.sort(byQuandoDesc);
+}
+function badge(id) { return '<span class="pp c' + corP(id) + '">' + esc(nomeP(id)) + "</span>"; }
+function chipP(id, nome, on, attrs) { return '<button type="button" class="pp c' + corP(id) + '" ' + attrs + ' aria-pressed="' + on + '">' + esc(nome) + "</button>"; }
+function proxCor() {
+  const uso = [0, 0, 0, 0, 0, 0, 0, 0];
+  for (const p of pessoasAtivas()) uso[corP(p.id)] += 1;
+  let best = 0;
+  for (let i = 1; i < 8; i++) if (uso[i] < uso[best]) best = i;
+  return best;
+}
+function proxOrdem() { let m = -1; for (const p of ativos("pessoa")) if ((p.ordem || 0) > m) m = p.ordem || 0; return m + 1; }
+function zeros12() { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; }
+
+/* ---------- Contas da venda (tudo em centavos) ---------- */
+function ratear(total, pesos) {
+  const n = pesos.length, out = [];
+  let soma = 0;
+  for (const p of pesos) { out.push(0); soma += p; }
+  if (!n || !total) return out;
+  if (soma <= 0) { out[n - 1] = total; return out; }
+  const restos = [];
+  let dado = 0;
+  for (let i = 0; i < n; i++) { const exato = total * pesos[i] / soma; out[i] = Math.floor(exato); dado += out[i]; restos.push([exato - out[i], i]); }
+  restos.sort(byFracDesc);
+  for (let j = 0; j < total - dado; j++) out[restos[j % n][1]] += 1;
+  return out;
+}
+function taxaDe(meio, onde, parcelas) {
+  if (meio === "dinheiro" || !onde || String(onde).indexOf("m:") !== 0) return 0;
+  const m = state.reg.maquina[onde.slice(2)];
+  if (!m) return 0;
+  if (meio === "debito") return Number(m.debito) || 0;
+  if (meio === "pix") return Number(m.pix) || 0;
+  const tab = Array.isArray(m.credito) ? m.credito : [];
+  return Number(tab[Math.max(1, Math.min(12, parcelas || 1)) - 1]) || 0;
+}
+function holderDe(onde) {
+  const s = String(onde || "");
+  if (s.indexOf("m:") === 0) { const m = state.reg.maquina[s.slice(2)]; return m ? m.dona : ""; }
+  if (s.indexOf("p:") === 0) return s.slice(2);
+  return "";
+}
+function tarifaDe(cobrado, fr) { return Math.round(cobrado * fr + 1e-9); }
+function calcPag(p) {
+  const valor = cents(p.valor), taxa = Math.max(0, Math.min(99, Number(p.taxa) || 0)), fr = taxa / 100;
+  let cobrado = valor;
+  if (p.repasse && fr > 0) {
+    cobrado = Math.round(valor / (1 - fr));
+    while (cobrado - tarifaDe(cobrado, fr) < valor) cobrado += 1;
+    while (cobrado > valor && cobrado - 1 - tarifaDe(cobrado - 1, fr) >= valor) cobrado -= 1;
+  }
+  const tarifa = tarifaDe(cobrado, fr);
+  return { meio: p.meio, onde: p.onde, holder: holderDe(p.onde), parcelas: p.parcelas || 1, repasse: !!p.repasse, taxa: taxa, valor: valor, cobrado: cobrado, tarifa: tarifa, liquido: cobrado - tarifa };
+}
+function calcVenda(v) {
+  const itens = [], pesos = [];
+  let bruto = 0;
+  for (const it of v.itens || []) {
+    const qtd = Math.max(1, parseIntSafe(it.qtd, 1)), b = cents(it.preco) * qtd;
+    bruto += b; pesos.push(b);
+    itens.push({ it: it, qtd: qtd, bruto: b, valor: 0, liquido: 0 });
+  }
+  const d = v.desconto || {};
+  let desconto = d.tipo === "pct" ? Math.round(bruto * Math.max(0, Math.min(100, Number(d.v) || 0)) / 100) : Math.max(0, cents(d.v));
+  desconto = Math.min(bruto, desconto);
+  const total = bruto - desconto, descs = ratear(desconto, pesos), valores = [], pags = [];
+  for (let i = 0; i < itens.length; i++) { itens[i].valor = itens[i].bruto - descs[i]; valores.push(itens[i].valor); }
+  let cobrado = 0, tarifa = 0, liquido = 0;
+  for (const p of v.pagamentos || []) { const c = calcPag(p); pags.push(c); cobrado += c.cobrado; tarifa += c.tarifa; liquido += c.liquido; }
+  const liqs = ratear(liquido, valores);
+  for (let i = 0; i < itens.length; i++) itens[i].liquido = liqs[i];
+  return { bruto: bruto, desconto: desconto, total: total, cobrado: cobrado, tarifa: tarifa, liquido: liquido, itens: itens, pags: pags };
+}
+function soma(map, id) { if (!map[id]) map[id] = { id: id, vendido: 0, liquido: 0, pecas: 0 }; return map[id]; }
+function resumoFeira(vs) {
+  const r = { n: 0, total: 0, cobrado: 0, tarifa: 0, liquido: 0, pecas: 0, porDono: {}, porMeio: {}, porDia: {} };
+  for (const v of vs) {
+    const c = calcVenda(v);
+    r.n += 1; r.total += c.total; r.cobrado += c.cobrado; r.tarifa += c.tarifa; r.liquido += c.liquido;
+    r.porDia[v.dia] = (r.porDia[v.dia] || 0) + c.total;
+    for (const x of c.itens) { const o = soma(r.porDono, x.it.dono); o.vendido += x.valor; o.liquido += x.liquido; o.pecas += x.qtd; r.pecas += x.qtd; }
+    for (const p of c.pags) r.porMeio[p.meio] = (r.porMeio[p.meio] || 0) + p.cobrado;
+  }
+  return r;
+}
+
+/* ---------- Acerto ---------- */
+function linhaA(P, id) {
+  if (!P[id]) P[id] = { id: id, vendido: 0, taxas: 0, liquido: 0, pecas: 0, comRec: 0, comPag: 0, custo: 0, custoPago: 0, estaCom: 0, direito: 0, tem: 0, saldo: 0 };
+  return P[id];
+}
+function ondeKey(p) { return p.onde + "|" + (p.meio === "dinheiro" ? "dinheiro" : String(p.onde).indexOf("m:") === 0 ? "maq" : "pix"); }
+function ondeNome(p) {
+  const s = String(p.onde || "");
+  if (s.indexOf("m:") === 0) { const m = state.reg.maquina[s.slice(2)]; return m ? m.nome : "Maquininha apagada"; }
+  return (p.meio === "dinheiro" ? "Dinheiro com " : "Pix direto pra ") + nomeP(s.slice(2));
+}
+function acertoDe(f, vs) {
+  const P = {}, onde = {}, mm = mods(), tot = { vendido: 0, taxas: 0, liquido: 0, custos: 0, n: vs.length };
+  for (const p of participantes(f)) linhaA(P, p.id);
+  const com = mm.comissao ? Math.max(0, Math.min(100, Number(f.comissao) || 0)) : 0;
+  for (const v of vs) {
+    const c = calcVenda(v);
+    for (const x of c.itens) {
+      const o = linhaA(P, x.it.dono);
+      o.vendido += x.valor; o.liquido += x.liquido; o.taxas += x.valor - x.liquido; o.pecas += x.qtd;
+      tot.vendido += x.valor; tot.liquido += x.liquido; tot.taxas += x.valor - x.liquido;
+      if (com > 0 && v.vendedor && x.it.dono !== v.vendedor && !estaPresente(f, x.it.dono)) {
+        const parte = Math.round(x.liquido * com / 100);
+        o.comPag += parte;
+        linhaA(P, v.vendedor).comRec += parte;
+      }
+    }
+    for (const p of c.pags) {
+      linhaA(P, p.holder).estaCom += p.liquido;
+      const k = ondeKey(p);
+      if (!onde[k]) onde[k] = { k: k, nome: ondeNome(p), holder: p.holder, cobrado: 0, tarifa: 0, liquido: 0, porMeio: {} };
+      onde[k].cobrado += p.cobrado; onde[k].tarifa += p.tarifa; onde[k].liquido += p.liquido;
+      onde[k].porMeio[p.meio] = (onde[k].porMeio[p.meio] || 0) + p.cobrado;
+    }
+  }
+  if (mm.custos) {
+    const parts = participantes(f);
+    for (const cu of f.custos || []) {
+      const valor = cents(cu.valor);
+      if (valor <= 0 || !parts.length) continue;
+      const pesos = [];
+      let somaLiq = 0;
+      for (const p of parts) somaLiq += linhaA(P, p.id).liquido;
+      for (const p of parts) pesos.push(cu.div === "vendas" && somaLiq > 0 ? linhaA(P, p.id).liquido : 1);
+      const fatias = ratear(valor, pesos);
+      for (let i = 0; i < parts.length; i++) linhaA(P, parts[i].id).custo += fatias[i];
+      linhaA(P, cu.pagoPor).custoPago += valor;
+      tot.custos += valor;
+    }
+  }
+  const linhas = [];
+  for (const id of Object.keys(P)) {
+    const o = P[id];
+    o.direito = o.liquido + o.comRec - o.comPag - o.custo;
+    o.tem = o.estaCom - o.custoPago;
+    o.saldo = o.direito - o.tem;
+    linhas.push(o);
+  }
+  linhas.sort(byLinha);
+  const ondes = [];
+  for (const k of Object.keys(onde)) ondes.push(onde[k]);
+  ondes.sort(byOndeCobrado);
+  return { linhas: linhas, transf: transferencias(linhas), ondes: ondes, tot: tot };
+}
+function byLinha(a, b) { return ordemP(a.id) - ordemP(b.id); }
+function byOndeCobrado(a, b) { return b.cobrado - a.cobrado; }
+function transferencias(linhas) {
+  const dev = [], cred = [], out = [];
+  for (const l of linhas) { if (l.saldo < 0) dev.push({ id: l.id, v: -l.saldo }); else if (l.saldo > 0) cred.push({ id: l.id, v: l.saldo }); }
+  dev.sort(byValorDesc); cred.sort(byValorDesc);
+  let i = 0, j = 0;
+  while (i < dev.length && j < cred.length) {
+    const v = Math.min(dev[i].v, cred[j].v);
+    if (v > 0) out.push({ de: dev[i].id, para: cred[j].id, v: v });
+    dev[i].v -= v; cred[j].v -= v;
+    if (dev[i].v <= 0) i += 1;
+    if (cred[j].v <= 0) j += 1;
+  }
+  return out;
+}
+
+/* ---------- Gravação: fila no celular, envio quando der ---------- */
+const CFG = window.VENDAS_CONFIG || {};
+function configured() {
+  return !!(CFG.supabaseUrl && CFG.supabaseKey && CFG.supabaseUrl.indexOf("COLE_") === -1 && window.supabase && window.supabase.createClient);
+}
+function filaKey() { return "so:fila:" + (state.banca ? state.banca.id : ""); }
+function salvarFila() { lsSet(filaKey(), JSON.stringify(state.queue)); }
+function pendentes() { return Object.keys(state.queue).length; }
+function guardarLinha(reg, row) {
+  if (!row || !reg[row.tipo]) return;
+  const d = clone(row.data) || {};
+  d.id = row.id;
+  reg[row.tipo][row.id] = d;
+}
+function gravar(tipo, data) {
+  const b = state.banca;
+  if (!b || !state.reg[tipo]) return;
+  if (!data.id) data.id = rid();
+  state.reg[tipo][data.id] = data;
+  state.seq += 1;
+  state.queue[tipo + ":" + data.id] = { v: state.seq, row: { banca_id: b.id, tipo: tipo, id: data.id, feira_id: tipo === "venda" ? data.feira : null, data: clone(data) } };
+  salvarFila();
+  agendarSnap();
+  agendarEnvio(0);
+  renderSync();
+}
+function agendarEnvio(ms) {
+  if (state.flushTimer) clearTimeout(state.flushTimer);
+  state.flushTimer = setTimeout(enviar, ms);
+}
+async function enviar() {
+  state.flushTimer = null;
+  if (state.flushing || !state.sb || !state.banca || !state.uid) return;
+  const keys = Object.keys(state.queue);
+  if (!keys.length) { renderSync(); return; }
+  if (navigator.onLine === false) { renderSync(); agendarEnvio(15000); return; }
+  state.flushing = true;
+  const sent = {}, rows = [], banca = state.banca;
+  for (const k of keys.slice(0, 200)) { sent[k] = state.queue[k].v; rows.push(state.queue[k].row); }
+  let ok = false;
+  try {
+    const r = await state.sb.from(TABLE).upsert(rows, { onConflict: "banca_id,tipo,id" });
+    if (r.error) throw r.error;
+    ok = true;
+  } catch (e) { state.syncErr = errMsg(e); }
+  state.flushing = false;
+  if (banca !== state.banca) return;
+  if (ok) {
+    for (const k of Object.keys(sent)) if (state.queue[k] && state.queue[k].v === sent[k]) delete state.queue[k];
+    state.syncErr = null;
+    salvarFila();
+  }
+  renderSync();
+  if (pendentes()) agendarEnvio(ok ? 0 : 8000);
+}
+function aplicarFila() { for (const k of Object.keys(state.queue)) guardarLinha(state.reg, state.queue[k].row); }
+function agendarSnap() { if (state.snapTimer) clearTimeout(state.snapTimer); state.snapTimer = setTimeout(salvarSnap, 1200); }
+function salvarSnap() {
+  state.snapTimer = null;
+  if (!state.banca || !state.loaded) return;
+  const reg = {};
+  for (const t of TIPOS) if (t !== "venda") reg[t] = state.reg[t];
+  reg.venda = {};
+  for (const id of Object.keys(state.reg.venda)) if (state.reg.venda[id].feira === state.feira) reg.venda[id] = state.reg.venda[id];
+  lsSet("so:snap:" + state.banca.id, JSON.stringify({ t: Date.now(), feira: state.feira, reg: reg }));
+}
+
+/* ---------- Carregar e tempo real ---------- */
+function queryBase(bid, de) { return state.sb.from(TABLE).select("tipo,id,data").eq("banca_id", bid).neq("tipo", "venda").order("tipo").order("id").range(de, de + PAGINA - 1); }
+function queryVendas(bid, fid, de) { return state.sb.from(TABLE).select("tipo,id,data").eq("banca_id", bid).eq("tipo", "venda").eq("feira_id", fid).order("id").range(de, de + PAGINA - 1); }
+async function buscarTudo(fn) {
+  const out = [];
+  let de = 0;
+  while (true) {
+    const r = await fn(de);
+    if (r.error) throw r.error;
+    for (const x of r.data || []) out.push(x);
+    if (!r.data || r.data.length < PAGINA) break;
+    de += PAGINA;
+  }
+  return out;
+}
+function escolherFeiraEm(reg) {
+  const salva = state.feira || lsGet("so:feira:" + state.banca.id);
+  if (salva && reg.feira[salva] && !reg.feira[salva].apagado) return salva;
+  const lista = [];
+  for (const id of Object.keys(reg.feira)) if (!reg.feira[id].apagado) lista.push(reg.feira[id]);
+  lista.sort(byFeiraDesc);
+  for (const f of lista) if (!f.encerrada) return f.id;
+  return lista.length ? lista[0].id : null;
+}
+async function carregar() {
+  const b = state.banca;
+  if (!b) return;
+  state.carregando = true; state.buffer = [];
+  let reg, fid;
+  try {
+    reg = emptyReg();
+    for (const row of await buscarTudo(queryBase.bind(null, b.id))) guardarLinha(reg, row);
+    if (b !== state.banca) return;
+    fid = escolherFeiraEm(reg);
+    if (fid) for (const row of await buscarTudo(queryVendas.bind(null, b.id, fid))) guardarLinha(reg, row);
+  } catch (e) {
+    if (b === state.banca) { state.carregando = false; usarSnapshot(e); }
+    return;
+  }
+  if (b !== state.banca) return;
+  state.reg = reg; state.feira = fid; state.feirasCarregadas = {};
+  if (fid) { state.feirasCarregadas[fid] = true; lsSet("so:feira:" + b.id, fid); }
+  state.carregando = false; state.offline = false; state.loadErr = null;
+  aplicarFila();
+  for (const row of state.buffer) if (!state.queue[row.tipo + ":" + row.id]) guardarLinha(state.reg, row);
+  state.buffer = [];
+  state.loaded = true; state.lastLoad = Date.now();
+  agendarSnap();
+  depoisDeCarregar();
+}
+function usarSnapshot(e) {
+  const snap = lsJson("so:snap:" + state.banca.id);
+  if (!snap || !snap.reg) { state.loadErr = errMsg(e); renderAll(); return; }
+  const reg = emptyReg();
+  for (const t of TIPOS) if (snap.reg[t]) reg[t] = snap.reg[t];
+  state.reg = reg;
+  state.feira = escolherFeiraEm(reg);
+  state.feirasCarregadas = {};
+  if (state.feira) state.feirasCarregadas[state.feira] = true;
+  state.offline = true; state.loaded = true; state.loadErr = null;
+  aplicarFila();
+  depoisDeCarregar();
+  toast("Sem internet: mostrando o que está salvo neste celular.");
+}
+function depoisDeCarregar() {
+  if (!state.reg.config.config) { if (state.step === null) { state.step = 0; state.draft = draftNovo(); } }
+  else if (state.step !== null) { state.step = null; state.draft = null; }
+  if (state.tab === "produtos" && !mods().produtos) state.tab = "feira";
+  renderAll();
+  perguntarEu();
+}
+function perguntarEu() {
+  if (state.euPerguntado || state.step !== null || state.sheet || !state.reg.config.config) return;
+  const p = state.reg.pessoa[state.eu];
+  if (p && !p.apagado) return;
+  state.euPerguntado = true;
+  state.sheet = { type: "eu" };
+  renderSheet();
+}
+async function trocarFeira(fid) {
+  state.feira = fid;
+  lsSet("so:feira:" + state.banca.id, fid);
+  state.dia = "todos"; state.filtro = "todas";
+  renderAll();
+  if (state.feirasCarregadas[fid]) return;
+  const b = state.banca;
+  try {
+    for (const row of await buscarTudo(queryVendas.bind(null, b.id, fid))) if (!state.queue["venda:" + row.id]) guardarLinha(state.reg, row);
+  } catch (e) { toast("Não deu pra carregar as vendas dessa feira (" + errMsg(e) + ")."); }
+  if (b !== state.banca) return;
+  state.feirasCarregadas[fid] = true;
+  agendarSnap();
+  renderAll();
+}
+function onRemoto(payload) {
+  const row = payload && payload.new;
+  if (!row || !state.banca || row.banca_id !== state.banca.id || !state.reg[row.tipo]) return;
+  if (state.carregando) { state.buffer.push(row); return; }
+  if (state.queue[row.tipo + ":" + row.id]) return;
+  if (row.tipo === "venda" && !state.feirasCarregadas[row.feira_id]) return;
+  guardarLinha(state.reg, row);
+  agendarSnap();
+  agendarRender();
+}
+function onPresenca(ch) {
+  if (!state.chan || ch !== state.chan) return;
+  const st = ch.presenceState(), nomes = [];
+  for (const k of Object.keys(st)) for (const m of st[k]) if (m.nome && nomes.indexOf(m.nome) === -1) nomes.push(m.nome);
+  nomes.sort();
+  state.online = nomes;
+  agendarRender();
+}
+function rastrear() {
+  if (!state.chan || !state.live) return;
+  const eu = state.reg.pessoa[state.eu];
+  const r = state.chan.track({ nome: eu && !eu.apagado ? eu.nome : state.email });
+  if (r && r.catch) r.catch(noop);
+}
+function onCanal(ch, status) {
+  if (ch !== state.chan) return;
+  const antes = state.live;
+  state.live = status === "SUBSCRIBED";
+  if (state.live) {
+    rastrear();
+    if (state.caiu) { state.caiu = false; if (state.loaded && !state.carregando) carregar(); }
+    agendarEnvio(0);
+  } else if (antes) state.caiu = true;
+  renderSync();
+  agendarRender();
+}
+function conectarTempoReal() {
+  desconectarTempoReal();
+  const b = state.banca;
+  if (!b) return;
+  const filtro = { schema: "public", table: TABLE, filter: "banca_id=eq." + b.id };
+  const ch = state.sb.channel("banca:" + b.id, { config: { presence: { key: state.uid } } });
+  ch.on("postgres_changes", Object.assign({ event: "INSERT" }, filtro), onRemoto);
+  ch.on("postgres_changes", Object.assign({ event: "UPDATE" }, filtro), onRemoto);
+  ch.on("presence", { event: "sync" }, onPresenca.bind(null, ch));
+  state.chan = ch;
+  ch.subscribe(onCanal.bind(null, ch));
+}
+function desconectarTempoReal() {
+  if (state.chan && state.sb) state.sb.removeChannel(state.chan);
+  state.chan = null; state.live = false; state.online = [];
+}
+function agendarRender() { if (!state.renderTimer) state.renderTimer = setTimeout(renderRemoto, 150); }
+function renderRemoto() {
+  state.renderTimer = null;
+  renderHeader();
+  if (state.step === null) renderView();
+}
+
+/* ---------- Banca ---------- */
+async function carregarBancas(abrirId) {
+  const r = await state.sb.from("bancas").select("id,nome,codigo,criado_por").order("criado_em");
+  if (r.error) { state.loadErr = errMsg(r.error); renderAll(); return; }
+  state.bancas = r.data || [];
+  state.loadErr = null;
+  if (state.convite) { const cod = state.convite; state.convite = null; limparUrl(); await entrarCodigo(cod); return; }
+  const alvo = abrirId || lsGet("so:banca:" + state.uid);
+  let b = null;
+  for (const x of state.bancas) if (x.id === alvo) b = x;
+  if (!b && state.bancas.length === 1) b = state.bancas[0];
+  if (b) abrirBanca(b); else renderAll();
+}
+function limparUrl() { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { noop(); } }
+function abrirBanca(b) {
+  desconectarTempoReal();
+  state.banca = b;
+  lsSet("so:banca:" + state.uid, b.id);
+  state.reg = emptyReg(); state.loaded = false; state.loadErr = null; state.offline = false; state.feirasCarregadas = {};
+  state.queue = lsJson("so:fila:" + b.id) || {};
+  state.eu = lsGet("so:eu:" + b.id); state.feira = lsGet("so:feira:" + b.id);
+  state.step = null; state.draft = null; state.sheet = null; state.membros = []; state.euPerguntado = false; state.filtro = "todas"; state.dia = "todos";
+  renderAll();
+  conectarTempoReal();
+  carregar();
+  carregarMembros();
+  agendarEnvio(0);
+}
+async function carregarMembros() {
+  const b = state.banca;
+  const r = await state.sb.from("banca_membros").select("user_id,email,entrou_em").eq("banca_id", b.id).order("entrou_em");
+  if (b !== state.banca || r.error) return;
+  state.membros = r.data || [];
+  if (state.tab === "ajustes" && state.step === null) renderView();
+}
+async function entrarCodigo(codigo) {
+  const cod = String(codigo || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  if (cod.length < 4) { state.bancaMsg = "Digite o código que a pessoa da banca te passou."; renderAll(); return; }
+  const r = await state.sb.rpc("entrar_na_banca", { p_codigo: cod });
+  if (r.error) { state.bancaMsg = /codigo_invalido/.test(r.error.message || "") ? "Não achei banca com esse código. Confira com quem te passou." : "Não deu pra entrar (" + errMsg(r.error) + ")."; renderAll(); return; }
+  state.bancaMsg = "";
+  toast("Você entrou na banca");
+  await carregarBancas(r.data);
+}
+async function criarBanca(nome) {
+  const n = String(nome || "").trim();
+  if (!n) { state.bancaMsg = "Dê um nome pra banca, como Banca da Tati."; renderAll(); return; }
+  const r = await state.sb.rpc("criar_banca", { p_nome: n.slice(0, 60) });
+  if (r.error) { state.bancaMsg = "Não deu pra criar a banca (" + errMsg(r.error) + ")."; renderAll(); return; }
+  state.bancaMsg = "";
+  await carregarBancas(r.data);
+}
+
+/* ---------- Sessão ---------- */
+function setSession(session) {
+  const uid = session && session.user ? session.user.id : null;
+  state.email = session && session.user ? session.user.email || "" : "";
+  if (uid === state.uid) return;
+  desconectarTempoReal();
+  state.uid = uid;
+  state.bancas = null; state.banca = null; state.reg = emptyReg(); state.loaded = false; state.loadErr = null; state.queue = {};
+  state.step = null; state.draft = null; state.sheet = null; state.membros = [];
+  renderAll();
+  if (uid) carregarBancas(null);
+}
+function onAuth(event, session) {
+  if (event === "PASSWORD_RECOVERY") { state.recovery = true; state.authMsg = ""; }
+  setSession(session);
+  if (state.recovery) renderView();
+}
+async function start() {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(noop);
+  if (!configured()) { state.setupErr = true; renderAll(); return; }
+  state.sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
+  state.sb.auth.onAuthStateChange(onAuth);
+  let session = null;
+  try { const r = await state.sb.auth.getSession(); session = r.data && r.data.session; } catch (e) { noop(); }
+  state.authReady = true;
+  setSession(session);
+  if (!state.uid) renderAll();
+}
+function onVisible() {
+  if (document.visibilityState !== "visible" || !state.banca) return;
+  agendarEnvio(0);
+  if (state.loaded && !state.carregando && !state.sheet && state.step === null && pendentes() === 0 && Date.now() - state.lastLoad > 60000) carregar();
+}
+function onOnline() { agendarEnvio(0); renderSync(); if (state.banca && state.offline && !state.carregando) carregar(); }
+
+/* ---------- Entrar ---------- */
+function authError(msg) {
+  const m = String(msg || "");
+  if (/invalid login credentials/i.test(m)) return "E-mail ou senha incorretos.";
+  if (/already registered|already exists/i.test(m)) return "Esse e-mail já tem conta. Use Entrar.";
+  if (/at least 6|password should/i.test(m)) return "A senha precisa ter pelo menos 6 caracteres.";
+  if (/not confirmed/i.test(m)) return "Confirme seu e-mail antes de entrar. Veja sua caixa de entrada.";
+  if (/email rate limit|over_email_send/i.test(m)) return "O app atingiu o limite de e-mails por hora. Tente de novo mais tarde ou avise quem administra o app.";
+  if (/rate limit|too many/i.test(m)) return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
+  if (/valid email|invalid email/i.test(m)) return "Esse e-mail não parece válido.";
+  return m || "Não deu certo. Tente de novo.";
+}
+function viewAuth() {
+  if (state.recovery) {
+    return '<section class="card wiz"><h1>Criar nova senha</h1><p class="lead">Digite a senha nova da sua conta.</p>' +
+      '<form class="fields" data-submit="newpass"><div class="field"><label for="aPass">Nova senha</label><input id="aPass" type="password" autocomplete="new-password" minlength="6" required></div>' +
+      (state.authMsg ? '<p class="hint" role="alert">' + esc(state.authMsg) + "</p>" : "") +
+      '<button class="btn" type="submit">Salvar senha</button></form></section>';
+  }
+  const criar = state.authMode === "criar";
+  return '<section class="card wiz"><h1>' + (criar ? "Criar sua conta" : "Entrar") + '</h1><p class="lead">Cada pessoa da banca entra com a própria conta e vê as vendas de todo mundo na hora.' + (state.convite ? " Depois de entrar você já cai na banca do convite." : "") + "</p>" +
+    '<div class="seg two" role="group" aria-label="Entrar ou criar conta" style="margin-bottom:16px"><button data-act="authmode" data-v="entrar" aria-pressed="' + !criar + '">Já tenho conta</button><button data-act="authmode" data-v="criar" aria-pressed="' + criar + '">Criar conta</button></div>' +
+    '<form class="fields" data-submit="auth"><div class="field"><label for="aEmail">E-mail</label><input id="aEmail" type="email" autocomplete="email" required value="' + esc(state.authEmail || "") + '"></div>' +
+    '<div class="field"><label for="aPass">Senha</label><input id="aPass" type="password" autocomplete="' + (criar ? "new-password" : "current-password") + '" minlength="6" required></div>' +
+    (state.authMsg ? '<p class="hint" role="alert">' + esc(state.authMsg) + "</p>" : "") +
+    '<button class="btn" type="submit">' + (criar ? "Criar conta" : "Entrar") + "</button>" +
+    (criar ? "" : '<button class="link" type="button" data-act="forgot">Esqueci a senha</button>') + "</form></section>";
+}
+function actAuthMode(b) { state.authMode = b.getAttribute("data-v"); state.authMsg = ""; state.authEmail = inputVal("aEmail"); renderView(); }
+async function doAuth(form) {
+  const email = inputVal("aEmail").trim(), pass = inputVal("aPass"), btn = form.querySelector('button[type="submit"]');
+  state.authEmail = email;
+  if (!email || pass.length < 6) { state.authMsg = "Preencha o e-mail e uma senha de pelo menos 6 caracteres."; renderView(); return; }
+  btn.disabled = true;
+  const volta = location.origin + location.pathname + (state.convite ? "?convite=" + encodeURIComponent(state.convite) : "");
+  let r;
+  try {
+    r = state.authMode === "criar"
+      ? await state.sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: volta } })
+      : await state.sb.auth.signInWithPassword({ email: email, password: pass });
+  } catch (e) { r = { error: e }; }
+  if (r.error) { state.authMsg = authError(r.error.message); renderView(); return; }
+  if (state.authMode === "criar" && !(r.data && r.data.session)) { state.authMsg = "Conta criada. Abra o link que mandamos pro seu e-mail e depois entre aqui."; state.authMode = "entrar"; renderView(); return; }
+  state.authMsg = "";
+}
+async function actForgot() {
+  const email = inputVal("aEmail").trim();
+  if (!email) { state.authMsg = "Digite seu e-mail acima e toque de novo em Esqueci a senha."; renderView(); return; }
+  state.authEmail = email;
+  const r = await state.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  state.authMsg = r.error ? authError(r.error.message) : "Se esse e-mail tiver conta, chegou um link pra criar uma senha nova.";
+  renderView();
+}
+async function doNewPass(form) {
+  const pass = inputVal("aPass"), btn = form.querySelector('button[type="submit"]');
+  if (pass.length < 6) { state.authMsg = "A senha precisa ter pelo menos 6 caracteres."; renderView(); return; }
+  btn.disabled = true;
+  const r = await state.sb.auth.updateUser({ password: pass });
+  if (r.error) { state.authMsg = authError(r.error.message); renderView(); return; }
+  state.recovery = false; state.authMsg = "";
+  toast("Senha atualizada");
+  renderAll();
+}
+async function actSair() { state.recovery = false; await state.sb.auth.signOut(); }
+
+/* ---------- Tela da banca (antes de escolher uma) ---------- */
+function viewBancaEntrada() {
+  let lista = "";
+  for (const b of state.bancas || []) lista += '<button class="btn ghost" data-act="bancasel" data-id="' + esc(b.id) + '">' + esc(b.nome) + "</button>";
+  return '<section class="card wiz"><h1>Sua banca</h1><p class="lead">A banca é o grupo que vende junto. Quem cria passa o código pros outros entrarem, e todo mundo vê as vendas na hora.</p>' +
+    (lista ? '<div class="fields" style="margin-bottom:18px"><span class="flabel">Suas bancas</span>' + lista + "</div>" : "") +
+    '<form class="fields" data-submit="entrar"><div class="field"><label for="cCodigo">Código de convite</label><input id="cCodigo" type="text" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="Ex.: 7F3A9C21"></div><button class="btn" type="submit">Entrar na banca</button></form>' +
+    '<div class="sec" style="margin-top:18px"><h3>Ou crie uma banca nova</h3><form class="fields" data-submit="criar"><div class="field"><label for="cNome">Nome da banca</label><input id="cNome" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Banca da Tati"></div><button class="btn ghost" type="submit">Criar banca</button></form></div>' +
+    (state.bancaMsg ? '<p class="hint" role="alert" style="margin-top:14px">' + esc(state.bancaMsg) + "</p>" : "") +
+    '<button class="link" data-act="sair" style="margin-top:14px">Sair da conta (' + esc(state.email) + ")</button></section>";
+}
+
+/* ---------- Montagem inicial ---------- */
+function draftNovo() {
+  return {
+    nome: state.banca ? state.banca.nome : "", modulos: Object.assign({}, MODS_DEFAULT),
+    pessoas: [{ id: rid(), nome: "" }, { id: rid(), nome: "" }],
+    maquinas: [{ id: rid(), nome: "", dona: "", modelo: "infinitepay" }],
+    produtos: [],
+    feira: { nome: "", inicio: todayISO(), fim: todayISO(), part: {}, pres: {} }
+  };
+}
+function novaLinha(sec) {
+  if (sec === "pessoas") return { id: rid(), nome: "" };
+  if (sec === "maquinas") return { id: rid(), nome: "", dona: "", modelo: "infinitepay" };
+  return { id: rid(), nome: "", dono: "", preco: "" };
+}
+function activeSteps() {
+  const out = [];
+  for (const st of STEPS) if (!st.mod || state.draft.modulos[st.mod]) out.push(st);
+  return out;
+}
+function draftPessoas() {
+  const out = [];
+  let i = 0;
+  for (const p of state.draft.pessoas) { if (String(p.nome || "").trim()) { out.push({ id: p.id, nome: p.nome.trim(), cor: i % 8 }); i += 1; } }
+  return out;
+}
+function fieldHtml(f, val, bind, id) {
+  const lab = '<label for="' + id + '">' + esc(f.l) + "</label>";
+  let input, opts = "";
+  if (f.type === "pessoa") {
+    for (const p of draftPessoas()) opts += '<option value="' + esc(p.id) + '"' + (p.id === val ? " selected" : "") + ">" + esc(p.nome) + "</option>";
+    input = '<select id="' + id + '" data-bind="' + bind + '">' + (opts || '<option value="">Cadastre as pessoas antes</option>') + "</select>";
+  } else if (f.type === "modelo") {
+    for (const m of MODELOS) opts += '<option value="' + m[0] + '"' + (m[0] === val ? " selected" : "") + ">" + esc(m[1]) + "</option>";
+    input = '<select id="' + id + '" data-bind="' + bind + '">' + opts + "</select>";
+  } else if (f.type === "money") {
+    input = '<input id="' + id + '" class="money num" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(val) + '" data-bind="' + bind + '">';
+  } else if (f.type === "date") {
+    input = '<input id="' + id + '" type="date" value="' + esc(val) + '" data-bind="' + bind + '">';
+  } else {
+    input = '<input id="' + id + '" type="text" autocomplete="off" maxlength="60" placeholder="' + esc(f.ph || "") + '" value="' + esc(val) + '" data-bind="' + bind + '">';
+  }
+  return '<div class="field' + (f.wide ? " wide" : "") + '">' + lab + input + "</div>";
+}
+function listEditor(sec) {
+  const rows = state.draft[sec];
+  let h = "";
+  for (let i = 0; i < rows.length; i++) {
+    let inner = "";
+    for (const f of LIST_FIELDS[sec]) inner += fieldHtml(f, rows[i][f.k], "l:" + sec + ":" + i + ":" + f.k, "f-" + sec + "-" + i + "-" + f.k);
+    h += '<div class="erow">' + inner + '<button class="del" type="button" data-act="rowdel" data-sec="' + sec + '" data-i="' + i + '" aria-label="Remover">×</button></div>';
+  }
+  if (!rows.length) h += '<p class="empty">Nada por aqui ainda.</p>';
+  h += '<button class="add" type="button" data-act="rowadd" data-sec="' + sec + '">+ ' + ADD_LABEL[sec] + "</button>";
+  return h;
+}
+function modsHtml(m, how) {
+  let h = '<div class="mods">';
+  for (const x of MODS) {
+    const attr = how === "bind" ? 'data-bind="m:' + x.k + '"' : 'data-mod="' + x.k + '"';
+    h += '<label class="toggle"><span><b>' + esc(x.t) + "</b><small>" + esc(x.s) + '</small></span><input type="checkbox" ' + attr + (m[x.k] ? " checked" : "") + "></label>";
+  }
+  return h + "</div>";
+}
+function feiraPessoasHtml(lista, part, pres) {
+  if (!lista.length) return '<p class="empty">Cadastre as pessoas antes.</p>';
+  let h = '<div class="plist">';
+  for (const p of lista) {
+    const pa = part[p.id] !== false, pr = pa && pres[p.id] !== false;
+    h += '<div class="prow"><span class="pp c' + p.cor + '">' + esc(p.nome) + "</span>" +
+      '<label class="mt"><input type="checkbox" data-fp="' + esc(p.id) + '"' + (pa ? " checked" : "") + ">Participa</label>" +
+      '<label class="mt"><input type="checkbox" data-fe="' + esc(p.id) + '"' + (pr ? " checked" : "") + ">Vai estar lá</label></div>";
+  }
+  return h + "</div>";
+}
+function stepBody(id) {
+  const d = state.draft;
+  if (id === "banca") {
+    return '<div class="fields">' + fieldHtml({ l: "Nome da banca", type: "text", ph: "Ex.: Banca da Tati" }, d.nome, "f:nome", "w-nome") +
+      '<div class="field"><span class="flabel">O que a banca vai usar</span>' + modsHtml(d.modulos, "bind") + "</div></div>";
+  }
+  if (id === "pessoas") return '<p class="hint" style="margin-bottom:10px">A primeira pessoa da lista é você neste celular.</p>' + listEditor("pessoas");
+  if (id === "maquinas") return listEditor("maquinas") + '<p class="hint" style="margin-top:10px">Pix direto na conta de alguém e dinheiro não têm taxa e não precisam de cadastro.</p>';
+  if (id === "produtos") return listEditor("produtos");
+  return '<div class="fields">' + fieldHtml({ l: "Nome da feira", type: "text", ph: "Ex.: Nerdweekend" }, d.feira.nome, "ff:nome", "w-fnome") +
+    '<div class="erow" style="margin:0">' + fieldHtml({ l: "Começa", type: "date" }, d.feira.inicio, "ff:inicio", "w-fini") + fieldHtml({ l: "Termina", type: "date" }, d.feira.fim, "ff:fim", "w-ffim") + "</div>" +
+    feiraPessoasHtml(draftPessoas(), d.feira.part, d.feira.pres) + "</div>";
+}
+function viewSetup() {
+  const steps = activeSteps();
+  if (state.step >= steps.length) state.step = steps.length - 1;
+  const st = steps[state.step];
+  let dots = "";
+  for (let i = 0; i < steps.length; i++) dots += "<i" + (i <= state.step ? ' class="on"' : "") + "></i>";
+  const last = state.step === steps.length - 1;
+  return '<section class="card wiz"><div class="dots" aria-label="Passo ' + (state.step + 1) + " de " + steps.length + '">' + dots + "</div>" +
+    "<h1>" + esc(st.t) + '</h1><p class="lead">' + esc(st.s) + "</p>" + stepBody(st.id) +
+    (state.step === 0 ? '<div class="privacy">' + LOCK + "<span>As vendas ficam guardadas na conta da banca. Só quem entrou com o código vê.</span></div>" : "") +
+    '<div class="wiz-actions">' + (state.step > 0 ? '<button class="btn ghost" data-act="wback">Voltar</button>' : "") +
+    '<button class="btn" data-act="wnext">' + (last ? "Concluir" : "Continuar") + "</button></div></section>";
+}
+function idsMarcados(lista, mapa, base) {
+  const out = [];
+  for (const p of lista) if (mapa[p.id] !== false && (!base || base.indexOf(p.id) !== -1)) out.push(p.id);
+  return out;
+}
+async function concluirSetup() {
+  const d = state.draft, pessoas = [];
+  let ordem = 0;
+  for (const r of d.pessoas) {
+    const nome = String(r.nome || "").trim().slice(0, 40);
+    if (nome) { pessoas.push({ id: r.id, nome: nome, cor: ordem % 8, ordem: ordem }); ordem += 1; }
+  }
+  if (!pessoas.length) { toast("Coloque pelo menos o seu nome em Quem vende junto"); state.step = 1; renderView(); return; }
+  const ids = {};
+  for (const p of pessoas) ids[p.id] = true;
+  const primeiro = pessoas[0].id;
+  gravar("config", { id: "config", modulos: Object.assign({}, MODS_DEFAULT, d.modulos) });
+  for (const p of pessoas) gravar("pessoa", p);
+  for (const r of d.maquinas) {
+    const nome = String(r.nome || "").trim().slice(0, 40);
+    if (!nome) continue;
+    const ip = r.modelo !== "zero";
+    gravar("maquina", { id: r.id, nome: nome, dona: ids[r.dona] ? r.dona : primeiro, debito: ip ? INFINITEPAY.debito : 0, pix: ip ? INFINITEPAY.pix : 0, credito: ip ? INFINITEPAY.credito.slice() : zeros12() });
+  }
+  if (d.modulos.produtos) {
+    for (const r of d.produtos) {
+      const nome = String(r.nome || "").trim().slice(0, 60);
+      if (nome) gravar("produto", { id: r.id, nome: nome, dono: ids[r.dono] ? r.dono : primeiro, preco: parseValor(r.preco) });
+    }
+  }
+  const part = idsMarcados(pessoas, d.feira.part, null), inicio = validISO(d.feira.inicio) ? d.feira.inicio : todayISO();
+  const pres = idsMarcados(pessoas, d.feira.pres, part.length ? part : null);
+  const feira = { id: rid(), nome: String(d.feira.nome || "").trim().slice(0, 60) || "Primeira feira", inicio: inicio, fim: validISO(d.feira.fim) && d.feira.fim >= inicio ? d.feira.fim : inicio, participantes: part.length ? part : [primeiro], presentes: pres, comissao: 0, custos: [], encerrada: false, feitos: {} };
+  gravar("feira", feira);
+  state.eu = primeiro; lsSet("so:eu:" + state.banca.id, primeiro);
+  state.feira = feira.id; state.feirasCarregadas[feira.id] = true; lsSet("so:feira:" + state.banca.id, feira.id);
+  const nomeBanca = String(d.nome || "").trim().slice(0, 60);
+  state.step = null; state.draft = null; state.tab = "feira"; state.euPerguntado = true;
+  if (location.hash && location.hash !== "#feira") location.hash = "feira";
+  renderAll();
+  rastrear();
+  toast("Pronto! A banca está montada.");
+  if (nomeBanca && nomeBanca !== state.banca.nome) await renomearBanca(nomeBanca);
+}
+async function renomearBanca(nome) {
+  const b = state.banca;
+  const r = await state.sb.from("bancas").update({ nome: nome }).eq("id", b.id);
+  if (r.error) { toast("Não deu pra mudar o nome da banca (" + errMsg(r.error) + ")."); return false; }
+  b.nome = nome;
+  renderHeader();
+  return true;
+}
+
+/* ---------- Tela: Feira ao vivo ---------- */
+function skeleton() {
+  return '<section class="card hero"><div class="label">Carregando</div><div class="skel" style="height:44px;width:70%;margin-top:10px"></div><div class="skel" style="height:24px;width:40%;margin-top:14px"></div></section>';
+}
+function semFeira() {
+  return '<section class="card stack"><h2>Nenhuma feira aberta</h2><p class="notice">Crie a feira pra começar a registrar as vendas. Cada feira tem o próprio acerto.</p><button class="btn" data-act="feiranova">Criar feira</button></section>';
+}
+function statusChip() {
+  const pend = pendentes();
+  if (navigator.onLine === false || state.offline) return '<span class="chip warn">Sem internet' + (pend ? " · " + pend + " na fila" : "") + "</span>";
+  if (!state.live) return '<span class="chip warn">Conectando…</span>';
+  if (pend) return '<span class="chip warn">Enviando ' + pend + "…</span>";
+  return '<span class="chip ok live">Ao vivo</span>';
+}
+function barra(parte, total, cls, cor) {
+  const p = total > 0 ? Math.max(0, Math.min(100, Math.round(parte / total * 100))) : 0;
+  return '<div class="bar' + (cor != null ? " c" + cor : "") + '"><i class="' + (cls || "") + '" style="width:' + p + '%"></i></div>';
+}
+function vendaRow(v, f, valorC, extra) {
+  const c = calcVenda(v), nomes = [], pags = [], donos = [];
+  for (const x of c.itens) { nomes.push((x.qtd > 1 ? x.qtd + "× " : "") + (x.it.nome || "Item")); if (donos.indexOf(nomeP(x.it.dono)) === -1) donos.push(nomeP(x.it.dono)); }
+  for (const p of c.pags) pags.push(MEIO_NOME[p.meio] + (p.parcelas > 1 ? " " + p.parcelas + "x" : ""));
+  const sub = [pags.join(" + "), "de " + donos.join(", ")];
+  if (v.vendedor) sub.push("vendeu " + nomeP(v.vendedor));
+  if (extra) sub.push(extra);
+  return '<div class="row"><div class="day"><b>' + esc(hora(v.quando)) + "</b>" + esc(diaCurto(f, v.dia)) + "</div>" +
+    '<div><button class="desc-btn" data-act="venda" data-id="' + esc(v.id) + '"><span class="t">' + esc(nomes.join(", ")) + '</span><span class="c">' + esc(sub.join(" · ")) + "</span></button></div>" +
+    '<div class="amt num">' + moneyC(valorC == null ? c.cobrado : valorC) + "</div></div>";
+}
+function viewFeira() {
+  const f = feiraAtual();
+  if (!f) return semFeira();
+  if (!state.feirasCarregadas[f.id]) return skeleton();
+  const vs = vendasDaFeira(f.id), r = resumoFeira(vs);
+  let h = '<section class="card hero"><div class="label">' + esc(f.nome) + (periodo(f) ? " · " + esc(periodo(f)) : "") + '</div><div class="big num">' + moneyC(r.total) + "</div>" + statusChip() +
+    '<div class="stats"><div class="stat"><div class="label">Líquido</div><div class="v num">' + moneyC(r.liquido) + '</div></div><div class="stat"><div class="label">Taxas</div><div class="v num">' + moneyC(r.total - r.liquido) + "</div></div>" +
+    '<div class="stat"><div class="label">Vendas</div><div class="v num">' + r.n + (r.pecas ? " · " + r.pecas + (r.pecas === 1 ? " peça" : " peças") : "") + "</div></div></div>" +
+    (state.online.length ? '<p class="note">Conectados agora: ' + esc(state.online.join(", ")) + "</p>" : "") + "</section>";
+  if (f.encerrada) h += '<section class="card stack"><h2>Feira encerrada</h2><p class="notice">As vendas estão fechadas. Veja quem passa quanto pra quem no acerto.</p><button class="btn ghost" data-act="goto" data-tab="acerto">Ver acerto</button></section>';
+  if (!pessoasAtivas().length) return h + '<section class="card stack"><h2>Ninguém cadastrado</h2><p class="notice">Cadastre quem vende junto em Ajustes.</p><button class="btn ghost" data-act="goto" data-tab="ajustes">Ir para Ajustes</button></section>';
+  if (!vs.length) return h + '<section class="card stack"><h2>Nenhuma venda ainda</h2><p class="notice">Toque em Vender pra registrar a primeira. Ela aparece na hora no celular de todo mundo da banca.</p></section>';
+  const dias = Object.keys(r.porDia).sort();
+  if (dias.length > 1) {
+    h += '<section class="card"><div class="card-head"><h2>Por dia</h2></div>';
+    for (const d of dias) h += '<div class="loan"><div class="loan-top"><span class="t">' + esc(diaLabel(f, d)) + '</span><span class="num">' + moneyC(r.porDia[d]) + "</span></div>" + barra(r.porDia[d], r.total) + "</div>";
+    h += "</section>";
+  }
+  h += '<section class="card"><div class="card-head"><h2>De quem é</h2><span class="label">vendido · líquido</span></div>';
+  const ids = [];
+  for (const p of participantes(f)) ids.push(p.id);
+  for (const id of Object.keys(r.porDono)) if (ids.indexOf(id) === -1) ids.push(id);
+  for (const id of ids) {
+    const o = r.porDono[id] || { vendido: 0, liquido: 0, pecas: 0 };
+    h += '<div class="loan c' + corP(id) + '"><div class="loan-top">' + badge(id) + '<span class="num">' + moneyC(o.vendido) + "</span></div>" + barra(o.vendido, r.total, "p") +
+      '<div class="loan-sub"><span>' + o.pecas + (o.pecas === 1 ? " peça" : " peças") + (estaPresente(f, id) ? "" : " · não está na feira") + '</span><span class="num">líquido ' + moneyC(o.liquido) + "</span></div></div>";
+  }
+  h += "</section>";
+  h += '<section class="card"><div class="card-head"><h2>Como pagaram</h2></div>';
+  for (const m of MEIOS) if (r.porMeio[m]) h += '<div class="loan"><div class="loan-top"><span class="t">' + MEIO_NOME[m] + '</span><span class="num">' + moneyC(r.porMeio[m]) + "</span></div>" + barra(r.porMeio[m], r.cobrado) + "</div>";
+  h += "</section>";
+  let ult = "";
+  for (const v of vs.slice(0, 5)) ult += vendaRow(v, f, null, "");
+  h += '<section class="card"><div class="card-head"><h2>Últimas vendas</h2><button class="link" data-act="goto" data-tab="vendas">Ver todas</button></div><div class="list">' + ult + "</div></section>";
+  return h;
+}
+
+/* ---------- Tela: Vendas ---------- */
+function viewVendas() {
+  const f = feiraAtual();
+  if (!f) return semFeira();
+  if (!state.feirasCarregadas[f.id]) return skeleton();
+  const vs = vendasDaFeira(f.id), dias = [];
+  for (const v of vs) if (dias.indexOf(v.dia) === -1) dias.push(v.dia);
+  dias.sort();
+  if (state.dia !== "todos" && dias.indexOf(state.dia) === -1) state.dia = "todos";
+  const ids = [];
+  for (const p of participantes(f)) ids.push(p.id);
+  let chips = '<div class="chips" role="group" aria-label="De quem"><button data-act="filtro" data-v="todas" aria-pressed="' + (state.filtro === "todas") + '">Todas</button>';
+  for (const id of ids) chips += chipP(id, nomeP(id), state.filtro === id, 'data-act="filtro" data-v="' + esc(id) + '"');
+  chips += "</div>";
+  if (dias.length > 1) {
+    chips += '<div class="chips" role="group" aria-label="Dia"><button data-act="dia" data-v="todos" aria-pressed="' + (state.dia === "todos") + '">Todos os dias</button>';
+    for (const d of dias) chips += '<button data-act="dia" data-v="' + esc(d) + '" aria-pressed="' + (state.dia === d) + '">' + esc(diaLabel(f, d)) + "</button>";
+    chips += "</div>";
+  }
+  let h = '<section class="card stack">' + chips + "</section>", somaTot = 0, n = 0, grupos = "";
+  for (const d of dias.slice().reverse()) {
+    if (state.dia !== "todos" && state.dia !== d) continue;
+    let linhas = "", sub = 0, k = 0;
+    for (const v of vs) {
+      if (v.dia !== d) continue;
+      let valor = null, extra = "";
+      if (state.filtro !== "todas") {
+        const c = calcVenda(v);
+        let parte = 0, tem = false;
+        for (const x of c.itens) if (x.it.dono === state.filtro) { parte += x.valor; tem = true; }
+        if (!tem) continue;
+        valor = parte;
+        if (parte !== c.total) extra = "venda de " + moneyC(c.total);
+      } else valor = calcVenda(v).total;
+      linhas += vendaRow(v, f, valor, extra);
+      sub += valor; k += 1;
+    }
+    if (!k) continue;
+    somaTot += sub; n += k;
+    grupos += '<section class="card"><div class="card-head"><h2>' + esc(diaLabel(f, d)) + '</h2><span class="label num">' + k + (k === 1 ? " venda · " : " vendas · ") + moneyC(sub) + '</span></div><div class="list">' + linhas + "</div></section>";
+  }
+  const quem = state.filtro === "todas" ? "Vendido" : "Peças de " + nomeP(state.filtro);
+  h += '<section class="card"><div class="card-head"><h2>' + esc(quem) + '</h2><span class="label num">' + moneyC(somaTot) + '</span></div><p class="notice">' + n + (n === 1 ? " venda" : " vendas") + ". Toque numa venda pra corrigir ou apagar.</p></section>";
+  return h + (grupos || '<section class="card"><p class="empty">Nenhuma venda por aqui ainda.</p></section>');
+}
+
+/* ---------- Tela: Produtos ---------- */
+function vendidosPorProduto() {
+  const out = {}, f = feiraAtual();
+  if (!f) return out;
+  for (const v of vendasDaFeira(f.id)) for (const it of v.itens || []) if (it.prod) out[it.prod] = (out[it.prod] || 0) + Math.max(1, parseIntSafe(it.qtd, 1));
+  return out;
+}
+function listaProdutos() {
+  const ps = produtos(), q = norm(state.pq), vend = vendidosPorProduto(), grupos = {}, ordem = [];
+  for (const p of ps) {
+    if (q && norm(p.nome).indexOf(q) === -1 && norm(nomeP(p.dono)).indexOf(q) === -1) continue;
+    if (!grupos[p.dono]) { grupos[p.dono] = []; ordem.push(p.dono); }
+    grupos[p.dono].push(p);
+  }
+  if (!ordem.length) return '<section class="card"><p class="empty">' + (ps.length ? "Nenhum produto com esse nome." : "Nenhum produto ainda. Cadastre as peças pra vender mais rápido.") + "</p></section>";
+  let h = "";
+  for (const dono of ordem) {
+    h += '<section class="card"><div class="card-head">' + badge(dono) + '<span class="label">' + grupos[dono].length + (grupos[dono].length === 1 ? " produto" : " produtos") + '</span></div><div class="list">';
+    for (const p of grupos[dono]) {
+      const n = vend[p.id] || 0;
+      h += '<button class="prow-btn" data-act="prod" data-id="' + esc(p.id) + '"><span class="t">' + esc(p.nome) + '</span><span class="c">' + (n ? n + (n === 1 ? " vendido" : " vendidos") + " nesta feira" : "nenhum vendido nesta feira") + '</span><span class="amt num">' + money(p.preco) + "</span></button>";
+    }
+    h += "</div></section>";
+  }
+  return h;
+}
+function viewProdutos() {
+  const total = produtos().length;
+  return '<section class="card stack"><div class="card-head" style="margin:0"><h2>Produtos</h2><button class="btn small" data-act="prodnovo">+ Produto</button></div>' +
+    (total > 6 ? '<div class="field"><label for="pBusca">Buscar</label><input id="pBusca" type="search" autocomplete="off" placeholder="Nome da peça ou de quem é" value="' + esc(state.pq) + '"></div>' : "") +
+    "</section>" + '<div class="stack" id="pLista">' + listaProdutos() + "</div>";
+}
+
+/* ---------- Tela: Taxas ---------- */
+function simTabela() {
+  const m = state.reg.maquina[state.sim.maq], valor = cents(parseValor(state.sim.valor)), mm = mods();
+  if (!m || valor <= 0) return '<p class="empty">Coloque um valor pra simular.</p>';
+  const linhas = [["Débito", "debito", 1], ["Pix", "pix", 1]];
+  const max = mm.parcelas ? 12 : 1;
+  for (let n = 1; n <= max; n++) linhas.push([n === 1 ? "Crédito à vista" : "Crédito " + n + "x", "credito", n]);
+  let h = '<table class="tbl"><thead><tr><th>Forma</th><th>Taxa</th><th>Você recebe</th>' + (mm.repasse ? "<th>Pra receber cheio</th>" : "") + "</tr></thead><tbody>";
+  for (const l of linhas) {
+    const taxa = taxaDe(l[1], "m:" + m.id, l[2]);
+    const a = calcPag({ meio: l[1], onde: "m:" + m.id, parcelas: l[2], valor: reais(valor), taxa: taxa, repasse: false });
+    const b = calcPag({ meio: l[1], onde: "m:" + m.id, parcelas: l[2], valor: reais(valor), taxa: taxa, repasse: true });
+    h += "<tr><td>" + esc(l[0]) + '</td><td class="num">' + pct(taxa) + '</td><td class="num">' + moneyC(a.liquido) + "</td>" +
+      (mm.repasse ? '<td class="num">' + moneyC(b.cobrado) + (l[2] > 1 ? "<small>" + l[2] + "x de " + moneyC(Math.ceil(b.cobrado / l[2])) + "</small>" : "") + "</td>" : "") + "</tr>";
+  }
+  return h + "</tbody></table>";
+}
+function viewTaxas() {
+  const ms = maquinas(), mm = mods();
+  let h = '<section class="card"><div class="card-head"><h2>Maquininhas e contas</h2><button class="btn small" data-act="maqnova">+ Adicionar</button></div>';
+  if (!ms.length) h += '<p class="empty">Nenhuma maquininha cadastrada. Sem ela as vendas no cartão ficam sem taxa.</p>';
+  for (const m of ms) {
+    const cr = Array.isArray(m.credito) ? m.credito : zeros12();
+    h += '<div class="loan"><div class="loan-top"><span class="t">' + esc(m.nome) + '</span><button class="link" data-act="maq" data-id="' + esc(m.id) + '">Editar</button></div>' +
+      '<div class="loan-sub"><span>' + badge(m.dona) + '</span><span>Débito ' + pct(m.debito) + " · Crédito " + pct(cr[0]) + (mm.parcelas ? " a " + pct(cr[11]) + " em 12x" : "") + " · Pix " + pct(m.pix) + "</span></div></div>";
+  }
+  h += '<p class="note">Pix direto na conta de alguém e dinheiro não têm taxa e não precisam de cadastro. A taxa fica gravada em cada venda: mudar aqui não muda as vendas que já foram feitas.</p></section>';
+  if (ms.length) {
+    if (!state.sim.maq || !state.reg.maquina[state.sim.maq] || state.reg.maquina[state.sim.maq].apagado) state.sim.maq = ms[0].id;
+    let chips = "";
+    for (const m of ms) chips += '<button type="button" data-act="simmaq" data-id="' + esc(m.id) + '" aria-pressed="' + (state.sim.maq === m.id) + '">' + esc(m.nome) + "</button>";
+    h += '<section class="card stack"><h2>Simular uma venda</h2><p class="notice">Pra responder na hora quanto fica no cartão ou parcelado.</p>' +
+      '<div class="field"><label for="simValor">Valor da venda</label><input id="simValor" class="money num" type="text" inputmode="decimal" autocomplete="off" value="' + esc(state.sim.valor) + '"></div>' +
+      (ms.length > 1 ? '<div class="chips" role="group" aria-label="Maquininha">' + chips + "</div>" : "") + '<div id="simTab">' + simTabela() + "</div></section>";
+  }
+  return h;
+}
+
+/* ---------- Tela: Acerto ---------- */
+function viewAcerto() {
+  const f = feiraAtual();
+  if (!f) return semFeira();
+  if (!state.feirasCarregadas[f.id]) return skeleton();
+  const vs = vendasDaFeira(f.id), a = acertoDe(f, vs), mm = mods();
+  let h = '<section class="card hero"><div class="label">Acerto · ' + esc(f.nome) + '</div><div class="big num">' + moneyC(a.tot.liquido - a.tot.custos) + '</div><p class="note">Pra dividir entre a banca, já sem as taxas' + (a.tot.custos ? " e os custos" : "") + ".</p>" +
+    '<div class="stats"><div class="stat"><div class="label">Vendido</div><div class="v num">' + moneyC(a.tot.vendido) + '</div></div><div class="stat"><div class="label">Taxas</div><div class="v num">' + moneyC(a.tot.taxas) + "</div></div>" +
+    '<div class="stat"><div class="label">' + (mm.custos ? "Custos" : "Vendas") + '</div><div class="v num">' + (mm.custos ? moneyC(a.tot.custos) : a.tot.n) + "</div></div></div></section>";
+  h += '<section class="card"><div class="card-head"><h2>Quanto é de cada um</h2></div>';
+  for (const l of a.linhas) {
+    const det = ["vendeu " + moneyC(l.vendido), "taxas " + moneyC(l.taxas)];
+    if (l.comRec) det.push("comissão +" + moneyC(l.comRec));
+    if (l.comPag) det.push("comissão −" + moneyC(l.comPag));
+    if (l.custo) det.push("custos −" + moneyC(l.custo));
+    const res = l.saldo > 0 ? '<span class="pos">recebe ' + moneyC(l.saldo) + "</span>" : l.saldo < 0 ? '<span class="neg">passa ' + moneyC(-l.saldo) + "</span>" : "já está certo";
+    h += '<div class="pl c' + corP(l.id) + '"><div class="pl-top">' + badge(l.id) + '<span class="num">fica com <b>' + moneyC(l.direito) + '</b></span></div><div class="pl-sub"><span>' + esc(det.join(" · ")) + "</span></div>" +
+      '<div class="pl-sub"><span>está com ' + moneyC(l.tem) + (l.custoPago ? " (já tirou " + moneyC(l.custoPago) + " de custos)" : "") + '</span></div><div class="pl-res num">' + res + "</div></div>";
+  }
+  h += "</section>";
+  const feitos = f.feitos || {};
+  h += '<section class="card"><div class="card-head"><h2>Quem passa pra quem</h2></div>';
+  if (!a.transf.length) h += '<p class="empty">Ninguém precisa passar nada: cada um está com o que é seu.</p>';
+  for (const t of a.transf) {
+    const k = t.de + ">" + t.para, ok = feitos[k] === true;
+    h += '<div class="tr' + (ok ? " feito" : "") + '"><button class="check" data-act="feito" data-k="' + esc(k) + '" aria-label="' + (ok ? "Desmarcar" : "Marcar como feito") + '">' + CHECK + '</button><span class="t">' + esc(nomeP(t.de)) + " passa pra " + esc(nomeP(t.para)) + '</span><span class="amt num">' + moneyC(t.v) + "</span></div>";
+  }
+  h += '<p class="note">“Está com” é o que entrou na maquininha, na conta ou na mão de cada um, já sem a taxa.</p></section>';
+  if (mm.custos) {
+    h += '<section class="card"><div class="card-head"><h2>Custos da feira</h2><button class="link" data-act="custonovo">+ Custo</button></div>';
+    const cs = f.custos || [];
+    if (!cs.length) h += '<p class="empty">Mesa, transporte, embalagem… o que entrar aqui é dividido entre quem participa.</p>';
+    for (let i = 0; i < cs.length; i++) {
+      h += '<button class="prow-btn" data-act="custo" data-i="' + i + '"><span class="t">' + esc(cs[i].desc || "Custo") + '</span><span class="c">pago por ' + esc(nomeP(cs[i].pagoPor)) + " · " + (cs[i].div === "vendas" ? "dividido pelo que cada um vendeu" : "dividido igual") + '</span><span class="amt num">' + money(cs[i].valor) + "</span></button>";
+    }
+    h += "</section>";
+  }
+  if (a.ondes.length) {
+    h += '<section class="card"><div class="card-head"><h2>Pra conferir com os extratos</h2></div>';
+    for (const o of a.ondes) {
+      const meios = [];
+      for (const m of MEIOS) if (o.porMeio[m]) meios.push(MEIO_NOME[m] + " " + moneyC(o.porMeio[m]));
+      h += '<div class="loan"><div class="loan-top"><span class="t">' + esc(o.nome) + '</span><span class="num">' + moneyC(o.cobrado) + '</span></div><div class="loan-sub"><span>' + esc(meios.join(" · ")) + "</span>" +
+        (o.tarifa ? '<span>taxa ' + moneyC(o.tarifa) + " · entra " + moneyC(o.liquido) + "</span>" : "") + "</div></div>";
+    }
+    h += "</section>";
+  }
+  h += '<section class="card stack"><h2>' + (f.encerrada ? "Feira encerrada" : "Fechar a feira") + '</h2><p class="notice">' + (f.encerrada ? "Ninguém registra venda nova até reabrir." : "Encerrar impede vendas novas por engano depois que a feira acabou.") + "</p>" +
+    (f.encerrada ? '<button class="btn ghost" data-act="reabrir">Reabrir feira</button>' : '<button class="btn" data-act="encerrar">Encerrar feira</button>') +
+    '<button class="btn ghost" data-act="csv">Baixar vendas (planilha)</button></section>';
+  return h;
+}
+
+/* ---------- Tela: Ajustes ---------- */
+function viewAjustes() {
+  const b = state.banca, eu = state.reg.pessoa[state.eu], ps = pessoasAtivas(), fs = feiras();
+  let membros = "";
+  for (const m of state.membros) membros += "<li>" + esc(m.email || "sem e-mail") + "</li>";
+  let h = '<section class="card stack"><div class="card-head" style="margin:0"><h2>' + esc(b.nome) + '</h2><button class="link" data-act="bancanome">Renomear</button></div>' +
+    '<div><div class="label">Código de convite</div><div class="code num">' + esc(b.codigo) + "</div></div>" +
+    '<button class="btn" data-act="convite">Convidar pra banca</button>' +
+    (membros ? '<div><div class="label">Quem já entrou</div><ul class="hint" style="margin:6px 0 0;padding-left:18px">' + membros + "</ul></div>" : "") + "</section>";
+  h += '<section class="card"><div class="card-head"><h2>Neste celular</h2></div><div class="set-row"><div><div class="t">' + (eu && !eu.apagado ? "Você é " + esc(eu.nome) : "Você ainda não disse quem é") + '</div><div class="c">Usado como quem vende e onde entra o dinheiro, por padrão.</div></div><button class="btn ghost" data-act="eu">Trocar</button></div></section>';
+  let nomes = [];
+  for (const p of ps) nomes.push(p.nome);
+  h += '<section class="card"><div class="card-head"><h2>Cadastros</h2></div>' +
+    '<div class="set-row"><div><div class="t">Pessoas</div><div class="c">' + esc(nomes.join(", ") || "ninguém") + '</div></div><button class="btn ghost" data-act="pessoas">Editar</button></div>';
+  for (const f of fs) {
+    h += '<div class="set-row"><div><div class="t">' + esc(f.nome) + (f.id === state.feira ? " · aberta aqui" : "") + '</div><div class="c">' + esc(periodo(f)) + (f.encerrada ? " · encerrada" : "") + " · " + participantes(f).length + ' participando</div></div><button class="btn ghost" data-act="feiraedit" data-id="' + esc(f.id) + '">Editar</button></div>';
+  }
+  h += '<button class="add" style="margin-top:10px" data-act="feiranova">+ Nova feira</button></section>';
+  h += '<section class="card stack"><h2>Módulos</h2><p class="notice">Ligue só o que a banca usa. Desligar esconde o módulo, mas não apaga nada. Vale pra banca toda.</p>' + modsHtml(mods(), "mod") + "</section>";
+  h += '<section class="card stack"><h2>Sua conta</h2><p class="notice">Entrou como <b>' + esc(state.email) + "</b>.</p>" +
+    '<button class="btn ghost" data-act="bancas">Trocar de banca</button><button class="btn ghost" data-act="sair">Sair da conta</button></section>';
+  h += '<section class="card stack"><h2>Sair da banca</h2><p class="notice">Você deixa de ver as vendas desta banca. Dá pra voltar com o código.</p><button class="btn danger" data-act="sairbanca">Sair desta banca</button></section>';
+  return h;
+}
+
+/* ---------- Render ---------- */
+function renderHeader() {
+  const ready = !!(state.banca && state.loaded && state.step === null && state.reg.config.config);
+  const f = feiraAtual(), mm = mods();
+  document.getElementById("brand").textContent = state.banca ? state.banca.nome : "Vendas";
+  const fb = document.getElementById("feiraBtn");
+  fb.hidden = !ready;
+  fb.textContent = f ? f.nome + " ▾" : "Escolher feira ▾";
+  const gear = document.getElementById("gear");
+  gear.hidden = !ready;
+  if (state.tab === "ajustes") gear.setAttribute("aria-current", "page"); else gear.removeAttribute("aria-current");
+  document.getElementById("tabs").hidden = !ready;
+  document.getElementById("tabProd").hidden = !mm.produtos;
+  document.querySelector(".tabs nav").style.gridTemplateColumns = "repeat(" + (mm.produtos ? 5 : 4) + ", 1fr)";
+  document.getElementById("fab").hidden = !ready || !f || !!f.encerrada || (state.tab !== "feira" && state.tab !== "vendas");
+  for (const a of document.querySelectorAll(".tabs a")) {
+    if (a.getAttribute("data-tab") === state.tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  renderSync();
+}
+function renderSync() {
+  const el = document.getElementById("sync"), pend = pendentes();
+  let msg = "";
+  if (state.banca && state.loaded) {
+    if (navigator.onLine === false || state.offline) msg = "Sem internet. " + (pend ? pend + (pend === 1 ? " alteração espera" : " alterações esperam") + " pra subir quando a conexão voltar." : "O que você registrar fica guardado neste celular.");
+    else if (state.syncErr && pend) msg = "Não deu pra enviar " + pend + (pend === 1 ? " alteração" : " alterações") + " (" + state.syncErr + "). Tentando de novo.";
+    else if (state.caiu) msg = "Reconectando… as vendas continuam sendo guardadas.";
+  }
+  el.textContent = msg;
+  el.hidden = !msg;
+}
+function renderView() {
+  const view = document.getElementById("view");
+  let h;
+  if (state.setupErr) h = '<section class="card stack"><h2>App ainda não configurado</h2><p class="notice">Preencha o arquivo config.js com a URL e a chave publicável do Supabase. Se já preencheu, confira a internet: a biblioteca do Supabase pode não ter carregado.</p></section>';
+  else if (!state.authReady) h = skeleton();
+  else if (!state.uid) h = viewAuth();
+  else if (state.loadErr) h = '<section class="card stack"><h2>Não deu pra abrir a banca</h2><p class="notice">Confira a internet e tente de novo.</p><p class="hint">' + esc(state.loadErr) + '</p><button class="btn" data-act="recarregar">Tentar de novo</button></section>';
+  else if (state.bancas === null) h = skeleton();
+  else if (!state.banca) h = viewBancaEntrada();
+  else if (!state.loaded) h = skeleton();
+  else if (state.step !== null) h = viewSetup();
+  else if (state.tab === "ajustes") h = viewAjustes();
+  else if (state.tab === "vendas") h = viewVendas();
+  else if (state.tab === "produtos" && mods().produtos) h = viewProdutos();
+  else if (state.tab === "taxas") h = viewTaxas();
+  else if (state.tab === "acerto") h = viewAcerto();
+  else h = viewFeira();
+  view.innerHTML = h;
+}
+function renderAll() { renderHeader(); renderView(); renderSheet(); }
+
+/* ---------- Painel: nova venda ---------- */
+function ondeValido(meio, onde) {
+  const s = String(onde || "");
+  if (!s) return false;
+  if (meio === "dinheiro") return s.indexOf("p:") === 0;
+  if (meio === "pix") return true;
+  return s.indexOf("m:") === 0 || !maquinas().length;
+}
+function ondePadrao(meio, pid) {
+  if (meio === "debito" || meio === "credito") {
+    const ms = maquinas();
+    for (const m of ms) if (m.dona === pid) return "m:" + m.id;
+    if (ms.length) return "m:" + ms[0].id;
+  }
+  return pid ? "p:" + pid : "";
+}
+function novoPag(meio, vend) { return { meio: meio, onde: ondePadrao(meio, vend), parcelas: 1, valor: "", repasse: false, taxa: 0, fixa: false, auto: true }; }
+function novoItem(dono) { return { k: rid(), prod: null, nome: "", dono: dono || "", preco: "", qtd: 1 }; }
+function vendedorPadrao(f) {
+  const pres = presentes(f);
+  for (const p of pres) if (p.id === state.eu) return p.id;
+  return pres.length ? pres[0].id : state.eu || "";
+}
+function vendaDoSheet(s) {
+  const mm = mods(), itens = [], pags = [];
+  for (const it of s.itens) itens.push({ prod: it.prod || null, nome: String(it.nome || "").trim().slice(0, 60), dono: it.dono || "", preco: parseValor(it.preco), qtd: Math.max(1, parseIntSafe(it.qtd, 1)) });
+  const desconto = { tipo: s.dtipo === "pct" ? "pct" : "valor", v: s.dtipo === "pct" ? Math.min(100, parseValor(s.dval)) : parseValor(s.dval) };
+  const base = calcVenda({ itens: itens, desconto: desconto, pagamentos: [] });
+  let outros = 0;
+  for (let i = 1; i < s.pags.length; i++) outros += cents(parseValor(s.pags[i].valor));
+  for (let i = 0; i < s.pags.length; i++) {
+    const p = s.pags[i];
+    const parcelas = p.meio === "credito" && mm.parcelas ? Math.max(1, Math.min(12, parseIntSafe(p.parcelas, 1))) : 1;
+    const taxa = p.fixa ? Number(p.taxa) || 0 : taxaDe(p.meio, p.onde, parcelas);
+    pags.push({ meio: p.meio, onde: p.onde, parcelas: parcelas, valor: i === 0 ? reais(base.total - outros) : parseValor(p.valor), taxa: taxa, repasse: !!p.repasse && mm.repasse && taxa > 0 });
+  }
+  return { itens: itens, desconto: desconto, pagamentos: pags };
+}
+function donosPossiveis(f, atual) {
+  const out = participantes(f);
+  let tem = false;
+  for (const p of out) if (p.id === atual) tem = true;
+  const p = state.reg.pessoa[atual];
+  if (!tem && p) out.push(p);
+  return out;
+}
+function prodChips(s) {
+  const q = norm(s.q), noCarrinho = {};
+  for (const it of s.itens) if (it.prod) noCarrinho[it.prod] = (noCarrinho[it.prod] || 0) + Math.max(1, parseIntSafe(it.qtd, 1));
+  let h = "", n = 0;
+  for (const p of produtos()) {
+    if (q && norm(p.nome).indexOf(q) === -1 && norm(nomeP(p.dono)).indexOf(q) === -1) continue;
+    if (n >= 80) break;
+    n += 1;
+    const qt = noCarrinho[p.id];
+    h += '<button type="button" class="prod c' + corP(p.dono) + (qt ? " on" : "") + '" data-act="vprod" data-id="' + esc(p.id) + '"><span class="pn">' + (qt ? qt + "× " : "") + esc(p.nome) + '</span><span class="pm"><i class="dot"></i>' + esc(nomeP(p.dono)) + " · " + esc(money(p.preco)) + "</span></button>";
+  }
+  if (!n) return '<p class="empty">' + (produtos().length ? "Nada com esse nome. Use Item avulso." : "Nenhum produto cadastrado. Use Item avulso ou cadastre na aba Produtos.") + "</p>";
+  return h;
+}
+function cartLine(s, i) {
+  const it = s.itens[i], f = state.reg.feira[s.feira];
+  let donos = "";
+  for (const p of donosPossiveis(f, it.dono)) donos += chipP(p.id, p.nome, it.dono === p.id, 'data-act="vitdono" data-i="' + i + '" data-v="' + esc(p.id) + '"');
+  const sub = cents(parseValor(it.preco)) * Math.max(1, parseIntSafe(it.qtd, 1));
+  return '<div class="cart"><div class="cart-top"><input type="text" maxlength="60" autocomplete="off" placeholder="Nome do item" aria-label="Item" value="' + esc(it.nome) + '" data-vi="' + i + ':nome"><button class="xbtn" type="button" data-act="vitdel" data-i="' + i + '" aria-label="Tirar item">×</button></div>' +
+    '<div class="chips mini" role="group" aria-label="De quem é">' + donos + "</div>" +
+    '<div class="cart-bot"><input class="money num" type="text" inputmode="decimal" autocomplete="off" placeholder="Preço" aria-label="Preço" value="' + esc(it.preco) + '" data-vi="' + i + ':preco">' +
+    '<div class="qty"><button type="button" data-act="vqtd" data-i="' + i + '" data-d="-1" aria-label="Menos um">−</button><span class="num">' + it.qtd + '</span><button type="button" data-act="vqtd" data-i="' + i + '" data-d="1" aria-label="Mais um">+</button></div>' +
+    '<span class="num sub" id="vL' + i + '">' + moneyC(sub) + "</span></div></div>";
+}
+function cartHtml(s) {
+  if (!s.itens.length) return '<p class="empty">' + (mods().produtos ? "Toque nos produtos acima ou adicione um item avulso." : "Adicione os itens da venda.") + "</p>";
+  let h = "";
+  for (let i = 0; i < s.itens.length; i++) h += cartLine(s, i);
+  return h;
+}
+function totHtml(c) {
+  let h = "";
+  if (c.desconto) h += '<div class="tot-row"><span>Subtotal</span><span class="num">' + moneyC(c.bruto) + '</span></div><div class="tot-row"><span>Desconto</span><span class="num">− ' + moneyC(c.desconto) + "</span></div>";
+  h += '<div class="tot-row"><span>Total</span><span class="tot-big num">' + moneyC(c.total) + "</span></div>";
+  if (c.cobrado !== c.total) h += '<div class="tot-row"><span>Cliente paga, com a taxa</span><span class="num"><b>' + moneyC(c.cobrado) + "</b></span></div>";
+  if (c.tarifa) h += '<div class="tot-row"><span>Taxas · entra líquido</span><span class="num">' + moneyC(c.tarifa) + " · " + moneyC(c.liquido) + "</span></div>";
+  return h;
+}
+function payInfo(cp) {
+  if (!cp) return "";
+  if (!cp.taxa) return cp.meio === "dinheiro" ? "Sem taxa." : "Sem taxa nessa forma de pagamento.";
+  let t = "Taxa " + pct(cp.taxa) + ": " + moneyC(cp.tarifa) + " · entra " + moneyC(cp.liquido);
+  if (cp.repasse) t = "Cobrar " + moneyC(cp.cobrado) + " · " + t;
+  if (cp.parcelas > 1) t += " · " + cp.parcelas + "x de " + moneyC(Math.ceil(cp.cobrado / cp.parcelas));
+  return esc(t);
+}
+function ondeOpcoes(meio, f) {
+  const out = [], ms = maquinas();
+  if (meio !== "dinheiro") for (const m of ms) out.push(["m:" + m.id, m.nome, corP(m.dona)]);
+  if (meio === "pix" || meio === "dinheiro" || !ms.length) {
+    for (const p of participantes(f)) out.push(["p:" + p.id, (meio === "pix" ? "Direto pra " : "") + p.nome + (meio !== "pix" && meio !== "dinheiro" ? " (sem taxa)" : ""), corP(p.id)]);
+  }
+  return out;
+}
+function payHtml(s, i, c) {
+  const p = s.pags[i], cp = c.pags[i], mm = mods(), f = state.reg.feira[s.feira];
+  let h = '<div class="pay"><div class="pay-head"><span class="flabel">' + (s.pags.length > 1 ? "Pagamento " + (i + 1) : "Pagamento") + "</span>" +
+    (s.pags.length > 1 ? '<button class="link" type="button" data-act="vpdel" data-i="' + i + '">Remover</button>' : "") + "</div>";
+  h += '<div class="seg" role="group" aria-label="Forma de pagamento">';
+  for (const m of MEIOS) h += '<button type="button" data-act="vpmeio" data-i="' + i + '" data-v="' + m + '" aria-pressed="' + (p.meio === m) + '">' + MEIO_NOME[m] + "</button>";
+  h += "</div>";
+  if (s.pags.length > 1) {
+    if (i === 0) h += '<p class="hint">Valor: <b class="num" id="vP0">' + moneyC(cp.valor) + "</b>, o que falta pra fechar o total</p>";
+    else h += '<div class="field"><label for="vPv' + i + '">Valor</label><input id="vPv' + i + '" class="money num" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(p.valor) + '" data-vp="' + i + ':valor"></div>';
+  }
+  let chips = "";
+  for (const o of ondeOpcoes(p.meio, f)) chips += '<button type="button" class="pp c' + o[2] + '" data-act="vponde" data-i="' + i + '" data-v="' + esc(o[0]) + '" aria-pressed="' + (p.onde === o[0]) + '">' + esc(o[1]) + "</button>";
+  h += '<div class="field"><span class="flabel">' + (p.meio === "dinheiro" ? "Com quem ficou o dinheiro" : "Onde entrou") + '</span><div class="chips mini">' + (chips || '<span class="hint">Cadastre as pessoas e as maquininhas.</span>') + "</div></div>";
+  if (p.meio === "credito" && mm.parcelas) {
+    let opts = "";
+    for (let n = 1; n <= 12; n++) opts += '<option value="' + n + '"' + (n === cp.parcelas ? " selected" : "") + ">" + (n === 1 ? "À vista" : n + "x") + "</option>";
+    h += '<div class="field"><label for="vPp' + i + '">Parcelas</label><select id="vPp' + i + '" data-vp="' + i + ':parcelas">' + opts + "</select></div>";
+  }
+  if (mm.repasse && cp.taxa > 0) h += '<label class="toggle"><span><b>Cliente paga a taxa</b><small>Cobra a mais pra entrar o valor cheio</small></span><input type="checkbox" data-vp="' + i + ':repasse"' + (p.repasse ? " checked" : "") + "></label>";
+  h += '<p class="hint" id="vPi' + i + '">' + payInfo(cp) + "</p>";
+  return h + "</div>";
+}
+function quandoHtml(s, f) {
+  const hoje = todayISO(), opcoes = diasDaFeira(f);
+  if (opcoes.indexOf(s.dia) === -1) opcoes.push(s.dia);
+  if (opcoes.indexOf(hoje) === -1) opcoes.push(hoje);
+  let chips = "";
+  for (const d of opcoes) chips += '<button type="button" data-act="vdia" data-v="' + esc(d) + '" aria-pressed="' + (s.dia === d) + '">' + esc(d === hoje && !dentroDaFeira(f, d) ? "Hoje" : diaLabel(f, d)) + "</button>";
+  return '<div class="field"><span class="flabel">Quando foi a venda</span><div class="chips">' + chips + "</div></div>" +
+    '<div class="field" style="max-width:170px"><label for="vHora">Hora</label><input id="vHora" type="time" value="' + esc(s.hora) + '" data-s="hora"></div>';
+}
+function actVDia(b) { state.sheet.dia = b.getAttribute("data-v"); pressOnly(b); }
+function okLabel(s, c) { return (s.id ? "Salvar" : "Registrar") + " · " + moneyC(c.cobrado); }
+function sheetVenda() {
+  const s = state.sheet, f = state.reg.feira[s.feira];
+  if (!f) return "";
+  const c = calcVenda(vendaDoSheet(s)), mm = mods();
+  let vend = "";
+  for (const p of presentes(f)) vend += chipP(p.id, p.nome, s.vendedor === p.id, 'data-act="vvend" data-v="' + esc(p.id) + '"');
+  let h = '<form class="sheet" role="dialog" aria-modal="true" aria-labelledby="vTitle" data-submit="venda" novalidate><h2 id="vTitle">' + (s.id ? "Venda das " + esc(hora(state.reg.venda[s.id] ? state.reg.venda[s.id].quando : "")) : "Nova venda") + "</h2>" +
+    '<div class="field"><span class="flabel">Quem está vendendo</span><div class="chips mini">' + vend + "</div></div>";
+  if (s.quandoVisivel) h += quandoHtml(s, f);
+  if (mm.produtos) h += '<div class="field"><label for="vBusca">Produtos</label><input id="vBusca" type="search" autocomplete="off" placeholder="Buscar peça ou dono" value="' + esc(s.q) + '"></div><div class="prods" id="vProds">' + prodChips(s) + "</div>";
+  h += '<div class="fields" id="vItens">' + cartHtml(s) + "</div>" + '<button class="add" type="button" data-act="vavulso">+ Item avulso</button>';
+  h += '<div class="disc"><div class="field"><label for="vDesc">Desconto</label><input id="vDesc" class="money num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(s.dval) + '"></div>' +
+    '<div class="seg two" role="group" aria-label="Tipo de desconto"><button type="button" data-act="vdtipo" data-v="valor" aria-pressed="' + (s.dtipo !== "pct") + '">R$</button><button type="button" data-act="vdtipo" data-v="pct" aria-pressed="' + (s.dtipo === "pct") + '">%</button></div></div>';
+  h += '<div class="tot" id="vTot">' + totHtml(c) + "</div>";
+  h += '<div class="fields" id="vPags">';
+  for (let i = 0; i < s.pags.length; i++) h += payHtml(s, i, c);
+  h += "</div>" + (s.pags.length < 4 ? '<button class="add" type="button" data-act="vpagadd">+ Dividir pagamento</button>' : "");
+  h += '<div class="field"><label for="vObs">Observação (opcional)</label><input id="vObs" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: troco pra 50" value="' + esc(s.obs) + '"></div>';
+  h += '<div class="sheet-actions"><button class="btn ghost" type="button" data-act="close">Cancelar</button><button class="btn" type="submit" id="vOk">' + okLabel(s, c) + "</button></div>";
+  if (s.id) h += '<button class="btn danger" type="button" data-act="vapagar">Apagar venda</button>';
+  return h + "</form>";
+}
+function updateVendaCalc() {
+  const s = state.sheet;
+  if (!s || s.type !== "venda") return;
+  const c = calcVenda(vendaDoSheet(s));
+  setHtml("vTot", totHtml(c));
+  for (let i = 0; i < s.itens.length; i++) setHtml("vL" + i, moneyC(c.itens[i] ? c.itens[i].bruto : 0));
+  for (let i = 0; i < s.pags.length; i++) setHtml("vPi" + i, payInfo(c.pags[i]));
+  if (c.pags[0]) setHtml("vP0", moneyC(c.pags[0].valor));
+  setHtml("vOk", okLabel(s, c));
+}
+function sheetDeVenda(v) {
+  const itens = [], pags = [], d = v.desconto || {};
+  for (const it of v.itens || []) itens.push({ k: rid(), prod: it.prod || null, nome: it.nome || "", dono: it.dono || "", preco: fmtInput(it.preco), qtd: Math.max(1, parseIntSafe(it.qtd, 1)) });
+  for (const p of v.pagamentos || []) pags.push({ meio: p.meio, onde: p.onde, parcelas: p.parcelas || 1, valor: fmtInput(p.valor), repasse: !!p.repasse, taxa: Number(p.taxa) || 0, fixa: true, auto: false });
+  if (!pags.length) pags.push(novoPag("pix", v.vendedor));
+  return { type: "venda", id: v.id, feira: v.feira, vendedor: v.vendedor || "", itens: itens, dtipo: d.tipo === "pct" ? "pct" : "valor", dval: d.v ? fmtInput(d.v) : "", pags: pags, obs: v.obs || "", q: "",
+    dia: v.dia || todayISO(), hora: hora(v.quando), horaInicial: hora(v.quando), quandoVisivel: true };
+}
+function actVender() {
+  const f = feiraAtual();
+  if (!f) { actFeiraNova(); return; }
+  if (f.encerrada) { toast("Essa feira está encerrada. Reabra no Acerto pra vender."); return; }
+  const vend = vendedorPadrao(f), salvo = lsGet("so:meio"), meio = MEIOS.indexOf(salvo) !== -1 ? salvo : "pix";
+  const dias = diasDaFeira(f), hoje = todayISO(), agora = hora(new Date().toISOString());
+  state.sheet = { type: "venda", id: null, feira: f.id, vendedor: vend, itens: [], dtipo: "valor", dval: "", pags: [novoPag(meio, vend)], obs: "", q: "",
+    dia: dias.indexOf(hoje) !== -1 || !dias.length ? hoje : dias[0], hora: agora, horaInicial: agora, quandoVisivel: dias.length > 1 || dias.indexOf(hoje) === -1 };
+  if (!mods().produtos || !produtos().length) state.sheet.itens.push(novoItem(vend));
+  renderSheet();
+}
+function actVenda(b) {
+  const v = state.reg.venda[b.getAttribute("data-id")];
+  if (!v) return;
+  state.sheet = sheetDeVenda(v);
+  renderSheet();
+}
+function rerenderSheet() {
+  const sh = document.querySelector("#sheetRoot .sheet"), top = sh ? sh.scrollTop : 0, ativo = document.activeElement, id = ativo && ativo.id;
+  renderSheet();
+  const sh2 = document.querySelector("#sheetRoot .sheet");
+  if (sh2) sh2.scrollTop = top;
+  if (id) { const e = document.getElementById(id); if (e) e.focus(); }
+}
+function pressOnly(b) { for (const x of b.parentNode.children) x.setAttribute("aria-pressed", String(x === b)); }
+function actVVend(b) {
+  const s = state.sheet, v = b.getAttribute("data-v");
+  s.vendedor = v;
+  for (const p of s.pags) if (p.auto) { p.onde = ondePadrao(p.meio, v); p.fixa = false; }
+  rerenderSheet();
+}
+function actVProd(b) {
+  const s = state.sheet, p = state.reg.produto[b.getAttribute("data-id")];
+  if (!p) return;
+  let achou = null;
+  for (const it of s.itens) if (it.prod === p.id && parseValor(it.preco) === p.preco) achou = it;
+  if (achou) achou.qtd = Math.max(1, parseIntSafe(achou.qtd, 1)) + 1;
+  else {
+    if (s.itens.length === 1 && !s.itens[0].prod && !String(s.itens[0].nome).trim() && !parseValor(s.itens[0].preco)) s.itens = [];
+    s.itens.push({ k: rid(), prod: p.id, nome: p.nome, dono: p.dono, preco: fmtInput(p.preco), qtd: 1 });
+  }
+  rerenderSheet();
+}
+function actVAvulso() {
+  const s = state.sheet;
+  s.itens.push(novoItem(s.vendedor));
+  rerenderSheet();
+  const e = document.querySelector('[data-vi="' + (s.itens.length - 1) + ':nome"]');
+  if (e) e.focus();
+}
+function actVItDel(b) { state.sheet.itens.splice(parseInt(b.getAttribute("data-i"), 10), 1); rerenderSheet(); }
+function actVItDono(b) {
+  const it = state.sheet.itens[parseInt(b.getAttribute("data-i"), 10)];
+  if (!it) return;
+  it.dono = b.getAttribute("data-v");
+  pressOnly(b);
+}
+function actVQtd(b) {
+  const it = state.sheet.itens[parseInt(b.getAttribute("data-i"), 10)];
+  if (!it) return;
+  it.qtd = Math.max(1, Math.min(999, parseIntSafe(it.qtd, 1) + parseInt(b.getAttribute("data-d"), 10)));
+  b.parentNode.querySelector("span").textContent = it.qtd;
+  if (it.prod) setHtml("vProds", prodChips(state.sheet));
+  updateVendaCalc();
+}
+function actVDTipo(b) { state.sheet.dtipo = b.getAttribute("data-v"); pressOnly(b); updateVendaCalc(); }
+function actVPMeio(b) {
+  const s = state.sheet, p = s.pags[parseInt(b.getAttribute("data-i"), 10)], meio = b.getAttribute("data-v");
+  if (!p || p.meio === meio) return;
+  p.meio = meio; p.fixa = false;
+  if (meio !== "credito") p.parcelas = 1;
+  if (p.auto || !ondeValido(meio, p.onde)) { p.onde = ondePadrao(meio, s.vendedor); p.auto = true; }
+  rerenderSheet();
+}
+function actVPOnde(b) {
+  const p = state.sheet.pags[parseInt(b.getAttribute("data-i"), 10)];
+  if (!p) return;
+  p.onde = b.getAttribute("data-v"); p.auto = false; p.fixa = false;
+  rerenderSheet();
+}
+function actVPDel(b) {
+  const s = state.sheet, i = parseInt(b.getAttribute("data-i"), 10);
+  if (s.pags.length < 2) return;
+  s.pags.splice(i, 1);
+  if (s.pags.length === 1) s.pags[0].valor = "";
+  rerenderSheet();
+}
+function actVPagAdd() {
+  const s = state.sheet;
+  const meio = s.pags[0].meio === "dinheiro" ? "pix" : "dinheiro";
+  s.pags.push(novoPag(meio, s.vendedor));
+  rerenderSheet();
+  const e = document.getElementById("vPv" + (s.pags.length - 1));
+  if (e) e.focus();
+}
+async function saveVenda() {
+  const s = state.sheet, f = state.reg.feira[s.feira];
+  if (!f || f.apagado) { toast("Essa feira não existe mais."); return; }
+  const v = vendaDoSheet(s), mm = mods();
+  if (!v.itens.length) { toast("Adicione pelo menos um item"); return; }
+  for (const it of v.itens) {
+    if (!it.dono || !state.reg.pessoa[it.dono]) { toast("Diga de quem é cada item"); return; }
+    if (!it.nome) it.nome = mm.produtos ? "Item avulso" : "Item";
+  }
+  const c = calcVenda(v);
+  if (c.total <= 0) { toast("Coloque o preço dos itens"); return; }
+  for (let i = 0; i < v.pagamentos.length; i++) {
+    const p = v.pagamentos[i];
+    if (!p.onde) { toast(p.meio === "dinheiro" ? "Diga com quem ficou o dinheiro" : "Diga onde o pagamento entrou"); return; }
+    if (cents(p.valor) <= 0) { toast(i === 0 ? "Os outros pagamentos já passam do total. Confira os valores." : "Coloque o valor do pagamento " + (i + 1)); return; }
+  }
+  const old = s.id ? state.reg.venda[s.id] : null, agora = new Date(), dia = validISO(s.dia) ? s.dia : isoDia(agora);
+  const igual = s.hora === s.horaInicial && (old ? dia === old.dia : dia === isoDia(agora));
+  const venda = {
+    id: s.id || rid(), feira: f.id, vendedor: s.vendedor || null,
+    quando: igual ? (old ? old.quando : agora.toISOString()) : quandoDe(dia, s.hora), dia: dia,
+    itens: v.itens, desconto: v.desconto, pagamentos: v.pagamentos, obs: String(s.obs || "").trim().slice(0, 120),
+    por: old ? old.por : state.email
+  };
+  if (old) venda.editadoPor = state.email;
+  gravar("venda", venda);
+  lsSet("so:meio", v.pagamentos[0].meio);
+  done((old ? "Venda atualizada · " : "Venda registrada · ") + moneyC(c.cobrado));
+}
+function actVApagar(b) {
+  if (!arm(b, "Toque de novo pra apagar")) return;
+  const v = state.reg.venda[state.sheet.id];
+  if (!v) return;
+  const nv = clone(v);
+  nv.apagado = true;
+  gravar("venda", nv);
+  done("Venda apagada");
+}
+
+/* ---------- Painéis de cadastro ---------- */
+function pessoasChips(campo, atual, lista) {
+  let h = '<div class="chips mini" role="group">';
+  for (const p of lista) h += chipP(p.id, p.nome, atual === p.id, 'data-act="spessoa" data-k="' + campo + '" data-v="' + esc(p.id) + '"');
+  return h + "</div>";
+}
+function txt(id, label, val, extra) { return '<div class="field"><label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" type="text" autocomplete="off" maxlength="60" value="' + esc(val) + '" ' + (extra || "") + "></div>"; }
+function moneyIn(id, label, val, attr) { return '<div class="field"><label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" class="money num" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(val) + '" ' + attr + "></div>"; }
+function sheetProduto() {
+  const s = state.sheet;
+  return '<form class="sheet" role="dialog" aria-modal="true" aria-labelledby="prTitle" data-submit="produto" novalidate><h2 id="prTitle">' + (s.id ? "Editar produto" : "Novo produto") + "</h2>" +
+    txt("prNome", "Nome", s.nome, 'data-s="nome" placeholder="Ex.: Chaveiro clicker"') +
+    '<div class="field"><span class="flabel">De quem é</span>' + pessoasChips("dono", s.dono, pessoasAtivas()) + "</div>" +
+    moneyIn("prPreco", "Preço", s.preco, 'data-s="preco"') +
+    '<div class="sheet-actions"><button class="btn ghost" type="button" data-act="close">Cancelar</button><button class="btn" type="submit">Salvar</button></div>' +
+    (s.id ? '<button class="btn danger" type="button" data-act="proddel">Apagar produto</button>' : "") + "</form>";
+}
+function actProdNovo() { state.sheet = { type: "produto", id: null, nome: "", dono: state.eu && state.reg.pessoa[state.eu] ? state.eu : (pessoasAtivas()[0] || {}).id, preco: "" }; renderSheet(); }
+function actProd(b) {
+  const p = state.reg.produto[b.getAttribute("data-id")];
+  if (!p) return;
+  state.sheet = { type: "produto", id: p.id, nome: p.nome, dono: p.dono, preco: fmtInput(p.preco) };
+  renderSheet();
+}
+function saveProduto() {
+  const s = state.sheet, nome = String(s.nome || "").trim().slice(0, 60), preco = parseValor(s.preco);
+  if (!nome) { toast("Dê um nome pro produto"); return; }
+  if (!s.dono || !state.reg.pessoa[s.dono]) { toast("Diga de quem é o produto"); return; }
+  if (preco <= 0) { toast("Coloque o preço, por exemplo 25,00"); return; }
+  const p = Object.assign(s.id ? clone(state.reg.produto[s.id]) || {} : {}, { id: s.id || rid(), nome: nome, dono: s.dono, preco: preco });
+  gravar("produto", p);
+  done(s.id ? "Produto atualizado" : "Produto cadastrado");
+}
+function actProdDel(b) {
+  if (!arm(b)) return;
+  const p = clone(state.reg.produto[state.sheet.id]);
+  if (!p) return;
+  p.apagado = true;
+  gravar("produto", p);
+  done("Produto apagado. As vendas antigas continuam com ele.");
+}
+function sheetMaquina() {
+  const s = state.sheet, mm = mods();
+  let cr = "";
+  const max = mm.parcelas ? 12 : 1;
+  for (let n = 0; n < max; n++) cr += '<div class="field"><label for="mc' + n + '">' + (n === 0 ? "À vista" : (n + 1) + "x") + '</label><input id="mc' + n + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(s.credito[n]) + '" data-cr="' + n + '"></div>';
+  return '<form class="sheet" role="dialog" aria-modal="true" aria-labelledby="mqTitle" data-submit="maquina" novalidate><h2 id="mqTitle">' + (s.id ? "Editar maquininha" : "Nova maquininha ou conta") + "</h2>" +
+    txt("mqNome", "Nome", s.nome, 'data-s="nome" placeholder="Ex.: InfinitePay da Tati"') +
+    '<div class="field"><span class="flabel">O dinheiro cai na conta de</span>' + pessoasChips("dona", s.dona, pessoasAtivas()) + "</div>" +
+    '<div class="sec"><h3>Taxas em %</h3><div class="rates"><div class="field"><label for="mqDeb">Débito</label><input id="mqDeb" type="text" inputmode="decimal" autocomplete="off" value="' + esc(s.debito) + '" data-s="debito"></div>' +
+    '<div class="field"><label for="mqPix">Pix</label><input id="mqPix" type="text" inputmode="decimal" autocomplete="off" value="' + esc(s.pix) + '" data-s="pix"></div></div>' +
+    '<span class="flabel">Crédito</span><div class="rates">' + cr + "</div>" +
+    '<button class="btn ghost" type="button" data-act="maqinfinite">Preencher com as taxas da InfinitePay</button><p class="hint">InfinitePay, Visa e Mastercard, faixa de até R$ 20 mil por mês. Confira no app da maquininha se a sua é igual.</p></div>' +
+    '<div class="sheet-actions"><button class="btn ghost" type="button" data-act="close">Cancelar</button><button class="btn" type="submit">Salvar</button></div>' +
+    (s.id ? '<button class="btn danger" type="button" data-act="maqdel">Apagar</button>' : "") + "</form>";
+}
+function sheetMaqDe(m) {
+  const cr = [], base = Array.isArray(m.credito) ? m.credito : zeros12();
+  for (let n = 0; n < 12; n++) cr.push(fmtNum(base[n]));
+  return { type: "maquina", id: m.id || null, nome: m.nome || "", dona: m.dona || "", debito: fmtNum(m.debito), pix: fmtNum(m.pix), credito: cr };
+}
+function actMaqNova() {
+  state.sheet = sheetMaqDe({ nome: "", dona: state.eu && state.reg.pessoa[state.eu] ? state.eu : (pessoasAtivas()[0] || {}).id, debito: INFINITEPAY.debito, pix: INFINITEPAY.pix, credito: INFINITEPAY.credito });
+  renderSheet();
+}
+function actMaq(b) { const m = state.reg.maquina[b.getAttribute("data-id")]; if (!m) return; state.sheet = sheetMaqDe(m); renderSheet(); }
+function actMaqInfinite() {
+  const s = state.sheet;
+  s.debito = fmtNum(INFINITEPAY.debito); s.pix = fmtNum(INFINITEPAY.pix);
+  for (let n = 0; n < 12; n++) s.credito[n] = fmtNum(INFINITEPAY.credito[n]);
+  rerenderSheet();
+}
+function saveMaquina() {
+  const s = state.sheet, nome = String(s.nome || "").trim().slice(0, 40);
+  if (!nome) { toast("Dê um nome, como InfinitePay da Tati"); return; }
+  if (!s.dona || !state.reg.pessoa[s.dona]) { toast("Diga em que conta o dinheiro cai"); return; }
+  const cr = [];
+  for (let n = 0; n < 12; n++) cr.push(parsePct(s.credito[n]));
+  const m = Object.assign(s.id ? clone(state.reg.maquina[s.id]) || {} : {}, { id: s.id || rid(), nome: nome, dona: s.dona, debito: parsePct(s.debito), pix: parsePct(s.pix), credito: cr });
+  gravar("maquina", m);
+  done(s.id ? "Taxas atualizadas. As vendas já feitas continuam com a taxa da época." : "Maquininha cadastrada");
+}
+function actMaqDel(b) {
+  if (!arm(b)) return;
+  const m = clone(state.reg.maquina[state.sheet.id]);
+  if (!m) return;
+  m.apagado = true;
+  gravar("maquina", m);
+  done("Apagada. As vendas antigas continuam com ela.");
+}
+function actSimMaq(b) { state.sim.maq = b.getAttribute("data-id"); renderView(); }
+
+/* ---------- Feiras ---------- */
+function sheetFeiras() {
+  let h = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fsTitle"><h2 id="fsTitle">Feiras</h2><div class="pick">';
+  const fs = feiras();
+  if (!fs.length) h += '<p class="empty">Nenhuma feira ainda.</p>';
+  for (const f of fs) {
+    h += '<div class="pick-row' + (f.id === state.feira ? " on" : "") + '"><button class="desc-btn" data-act="feirasel" data-id="' + esc(f.id) + '"><span class="t">' + esc(f.nome) + '</span><span class="c">' + esc(periodo(f)) + (f.encerrada ? " · encerrada" : "") + (f.id === state.feira ? " · aberta agora" : "") + "</span></button>" +
+      '<button class="btn ghost small" data-act="feiraedit" data-id="' + esc(f.id) + '">Editar</button></div>';
+  }
+  return h + '</div><button class="btn" data-act="feiranova">+ Nova feira</button><button class="btn ghost" data-act="close">Fechar</button></div>';
+}
+function sheetFeira() {
+  const s = state.sheet, lista = [];
+  for (const p of pessoasAtivas()) lista.push({ id: p.id, nome: p.nome, cor: corP(p.id) });
+  return '<form class="sheet" role="dialog" aria-modal="true" aria-labelledby="fTitle" data-submit="feira" novalidate><h2 id="fTitle">' + (s.id ? "Editar feira" : "Nova feira") + "</h2>" +
+    txt("fNome", "Nome da feira", s.nome, 'data-s="nome" placeholder="Ex.: Nerdweekend"') +
+    '<div class="erow" style="margin:0"><div class="field"><label for="fIni">Começa</label><input id="fIni" type="date" value="' + esc(s.inicio) + '" data-s="inicio"></div><div class="field"><label for="fFim">Termina</label><input id="fFim" type="date" value="' + esc(s.fim) + '" data-s="fim"></div></div>' +
+    '<div class="field"><span class="flabel">Quem participa</span>' + feiraPessoasHtml(lista, s.part, s.pres) + "</div>" +
+    (mods().comissao ? '<div class="field"><label for="fCom">Comissão sobre peças de quem não está na feira (%)</label><input id="fCom" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(s.comissao) + '" data-s="comissao"><p class="hint">Fica com quem vendeu a peça. Zero desliga.</p></div>' : "") +
+    '<div class="sheet-actions"><button class="btn ghost" type="button" data-act="close">Cancelar</button><button class="btn" type="submit">Salvar</button></div>' +
+    (s.id ? '<button class="btn danger" type="button" data-act="feiradel">Apagar feira</button>' : "") + "</form>";
+}
+function mapaDe(ids) {
+  const m = {};
+  if (!Array.isArray(ids) || !ids.length) return m;
+  for (const p of pessoasAtivas()) m[p.id] = ids.indexOf(p.id) !== -1;
+  return m;
+}
+function actFeiras() { state.sheet = { type: "feiras" }; renderSheet(); }
+function actFeiraSel(b) { state.sheet = null; renderSheet(); trocarFeira(b.getAttribute("data-id")); }
+function actFeiraNova() { state.sheet = { type: "feira", id: null, nome: "", inicio: todayISO(), fim: todayISO(), part: {}, pres: {}, comissao: "" }; renderSheet(); }
+function actFeiraEdit(b) {
+  const f = state.reg.feira[b.getAttribute("data-id")];
+  if (!f) return;
+  state.sheet = { type: "feira", id: f.id, nome: f.nome, inicio: f.inicio, fim: f.fim, part: mapaDe(f.participantes), pres: mapaDe(f.presentes), comissao: f.comissao ? fmtNum(f.comissao) : "" };
+  renderSheet();
+}
+function saveFeira() {
+  const s = state.sheet, nome = String(s.nome || "").trim().slice(0, 60);
+  if (!nome) { toast("Dê um nome pra feira"); return; }
+  if (!validISO(s.inicio)) { toast("Escolha o dia em que a feira começa"); return; }
+  const ps = pessoasAtivas(), part = idsMarcados(ps, s.part, null), pres = idsMarcados(ps, s.pres, part);
+  if (!part.length) { toast("Marque pelo menos uma pessoa participando"); return; }
+  const f = Object.assign(s.id ? clone(state.reg.feira[s.id]) || {} : { custos: [], encerrada: false, feitos: {} }, {
+    id: s.id || rid(), nome: nome, inicio: s.inicio, fim: validISO(s.fim) && s.fim >= s.inicio ? s.fim : s.inicio, participantes: part, presentes: pres, comissao: parsePct(s.comissao)
+  });
+  gravar("feira", f);
+  const nova = !s.id;
+  if (nova) state.feirasCarregadas[f.id] = true;
+  done(nova ? "Feira criada" : "Feira atualizada");
+  if (nova) trocarFeira(f.id); else renderHeader();
+}
+function actFeiraDel(b) {
+  if (!arm(b, "Toque de novo: some com a feira e as vendas dela")) return;
+  const f = clone(state.reg.feira[state.sheet.id]);
+  if (!f) return;
+  f.apagado = true;
+  gravar("feira", f);
+  if (state.feira === f.id) { state.feira = null; state.feira = escolherFeiraEm(state.reg); if (state.feira) trocarFeira(state.feira); }
+  done("Feira apagada");
+  renderHeader();
+}
+
+/* ---------- Custos, acerto e planilha ---------- */
+function sheetCusto() {
+  const s = state.sheet, f = state.reg.feira[s.feira];
+  return '<form class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTitle" data-submit="custo" novalidate><h2 id="cTitle">' + (s.idx == null ? "Novo custo" : "Editar custo") + "</h2>" +
+    txt("cuDesc", "O que foi", s.desc, 'data-s="desc" placeholder="Ex.: Aluguel da mesa"') + moneyIn("cuValor", "Valor", s.valor, 'data-s="valor"') +
+    '<div class="field"><span class="flabel">Quem pagou</span>' + pessoasChips("pagoPor", s.pagoPor, participantes(f)) + "</div>" +
+    '<div class="field"><span class="flabel">Como dividir</span><div class="seg two" role="group" aria-label="Como dividir"><button type="button" data-act="sdiv" data-v="igual" aria-pressed="' + (s.div !== "vendas") + '">Igual pra todos</button><button type="button" data-act="sdiv" data-v="vendas" aria-pressed="' + (s.div === "vendas") + '">Pelo que vendeu</button></div></div>' +
+    '<div class="sheet-actions"><button class="btn ghost" type="button" data-act="close">Cancelar</button><button class="btn" type="submit">Salvar</button></div>' +
+    (s.idx != null ? '<button class="btn danger" type="button" data-act="custodel">Apagar custo</button>' : "") + "</form>";
+}
+function actCustoNovo() {
+  const f = feiraAtual();
+  if (!f) return;
+  const parts = participantes(f);
+  let quem = parts.length ? parts[0].id : "";
+  for (const p of parts) if (p.id === state.eu) quem = p.id;
+  state.sheet = { type: "custo", feira: f.id, idx: null, desc: "", valor: "", pagoPor: quem, div: "igual" };
+  renderSheet();
+}
+function actCusto(b) {
+  const f = feiraAtual(), i = parseInt(b.getAttribute("data-i"), 10), c = f && f.custos ? f.custos[i] : null;
+  if (!c) return;
+  state.sheet = { type: "custo", feira: f.id, idx: i, desc: c.desc, valor: fmtInput(c.valor), pagoPor: c.pagoPor, div: c.div };
+  renderSheet();
+}
+function saveCusto() {
+  const s = state.sheet, f = clone(state.reg.feira[s.feira]), valor = parseValor(s.valor);
+  if (!f) return;
+  if (valor <= 0) { toast("Coloque o valor do custo"); return; }
+  if (!s.pagoPor) { toast("Diga quem pagou"); return; }
+  const c = { desc: String(s.desc || "").trim().slice(0, 60) || "Custo", valor: valor, pagoPor: s.pagoPor, div: s.div === "vendas" ? "vendas" : "igual" };
+  f.custos = Array.isArray(f.custos) ? f.custos : [];
+  if (s.idx == null) f.custos.push(c); else f.custos[s.idx] = c;
+  gravar("feira", f);
+  done("Custo salvo");
+}
+function actCustoDel(b) {
+  if (!arm(b)) return;
+  const s = state.sheet, f = clone(state.reg.feira[s.feira]);
+  if (!f || !f.custos) return;
+  f.custos.splice(s.idx, 1);
+  gravar("feira", f);
+  done("Custo apagado");
+}
+function actFeito(b) {
+  const f = clone(feiraAtual()), k = b.getAttribute("data-k");
+  if (!f) return;
+  f.feitos = f.feitos && typeof f.feitos === "object" ? f.feitos : {};
+  if (f.feitos[k]) delete f.feitos[k]; else f.feitos[k] = true;
+  gravar("feira", f);
+  renderView();
+}
+function actEncerrar(b) {
+  if (!arm(b, "Toque de novo pra encerrar")) return;
+  const f = clone(feiraAtual());
+  if (!f) return;
+  f.encerrada = true;
+  gravar("feira", f);
+  renderAll();
+  toast("Feira encerrada");
+}
+function actReabrir() {
+  const f = clone(feiraAtual());
+  if (!f) return;
+  f.encerrada = false;
+  gravar("feira", f);
+  renderAll();
+  toast("Feira reaberta");
+}
+function csvCampo(v) { const s = String(v == null ? "" : v); return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function csvLinha(cols) { return cols.map(csvCampo).join(";"); }
+function nomeArquivo(s) { return norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "feira"; }
+function baixar(nome, conteudo, tipo) {
+  const blob = new Blob([conteudo], { type: tipo }), url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(URL.revokeObjectURL.bind(URL, url), 4000);
+}
+function actCsv() {
+  const f = feiraAtual();
+  if (!f) return;
+  const linhas = [["Dia", "Hora", "Venda", "Quem vendeu", "Item", "De quem", "Qtd", "Preço", "Valor com desconto", "Líquido sem taxa", "Pagamento", "Onde entrou", "Taxa %", "Observação"]];
+  for (const v of vendasDaFeira(f.id).reverse()) {
+    const c = calcVenda(v), meios = [], ondes = [], taxas = [];
+    for (const p of c.pags) { meios.push(MEIO_NOME[p.meio] + (p.parcelas > 1 ? " " + p.parcelas + "x" : "") + (c.pags.length > 1 ? " " + numBR(p.cobrado / 100) : "")); ondes.push(ondeNome(p)); taxas.push(numBR(p.taxa)); }
+    for (const x of c.itens) linhas.push([v.dia, hora(v.quando), String(v.id).slice(-5), v.vendedor ? nomeP(v.vendedor) : "", x.it.nome, nomeP(x.it.dono), x.qtd, numBR(x.it.preco), numBR(x.valor / 100), numBR(x.liquido / 100), meios.join(" + "), ondes.join(" + "), taxas.join(" + "), v.obs || ""]);
+  }
+  baixar("vendas-" + nomeArquivo(f.nome) + ".csv", "﻿" + linhas.map(csvLinha).join("\r\n"), "text/csv;charset=utf-8");
+  toast("Planilha baixada");
+}
+
+/* ---------- Pessoas, você e banca ---------- */
+function sheetPessoas() {
+  return '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="peTitle"><h2 id="peTitle">Pessoas da banca</h2><p class="hint">Remover alguém tira das listas, mas as vendas antigas continuam no nome dela.</p>' + listEditor("pessoas") +
+    '<div class="sheet-actions"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn" data-act="pessoassave">Salvar</button></div></div>';
+}
+function actPessoas() {
+  const rows = [];
+  for (const p of pessoasAtivas()) rows.push({ id: p.id, nome: p.nome });
+  state.draft = { pessoas: rows };
+  state.sheet = { type: "pessoas" };
+  renderSheet();
+}
+function actPessoasSave() {
+  const antes = {}, vistos = {};
+  for (const p of pessoasAtivas()) antes[p.id] = p;
+  let novos = 0;
+  for (const r of state.draft.pessoas) {
+    const nome = String(r.nome || "").trim().slice(0, 40);
+    if (!nome) continue;
+    vistos[r.id] = true;
+    const old = antes[r.id];
+    if (old) { if (old.nome !== nome) { const p = clone(old); p.nome = nome; gravar("pessoa", p); } }
+    else { gravar("pessoa", { id: r.id, nome: nome, cor: proxCor(), ordem: proxOrdem() }); novos += 1; }
+  }
+  for (const id of Object.keys(antes)) if (!vistos[id]) { const p = clone(antes[id]); p.apagado = true; gravar("pessoa", p); }
+  state.draft = null;
+  done(novos ? "Salvo. Marque quem participa de cada feira em Editar feira." : "Salvo");
+}
+function sheetEu() {
+  let chips = "";
+  for (const p of pessoasAtivas()) chips += chipP(p.id, p.nome, state.eu === p.id, 'data-act="eusel" data-v="' + esc(p.id) + '"');
+  return '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="euTitle"><h2 id="euTitle">Quem é você nesta banca?</h2><p class="hint">Só neste celular: vira o padrão de quem vende e de onde o dinheiro entra.</p>' +
+    (chips ? '<div class="chips">' + chips + "</div>" : "") +
+    '<form class="sec" data-submit="eunovo"><h3>Não estou na lista</h3><div class="inline"><div class="field"><label for="euNome">Seu nome</label><input id="euNome" type="text" maxlength="40" autocomplete="off"></div><button class="btn" type="submit">Adicionar</button></div></form>' +
+    '<button class="btn ghost" data-act="close">Depois</button></div>';
+}
+function actEu() { state.sheet = { type: "eu" }; renderSheet(); }
+function definirEu(id) {
+  state.eu = id;
+  lsSet("so:eu:" + state.banca.id, id);
+  rastrear();
+  done("Pronto: neste celular você é " + nomeP(id));
+}
+function actEuSel(b) { definirEu(b.getAttribute("data-v")); }
+function salvarEuNovo() {
+  const nome = inputVal("euNome").trim().slice(0, 40);
+  if (!nome) { toast("Digite seu nome"); return; }
+  const p = { id: rid(), nome: nome, cor: proxCor(), ordem: proxOrdem() };
+  gravar("pessoa", p);
+  const f = clone(feiraAtual());
+  if (f && Array.isArray(f.participantes) && f.participantes.length && f.participantes.indexOf(p.id) === -1) {
+    f.participantes.push(p.id);
+    if (Array.isArray(f.presentes) && f.presentes.length) f.presentes.push(p.id);
+    gravar("feira", f);
+  }
+  definirEu(p.id);
+}
+function sheetBancas() {
+  let h = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bkTitle"><h2 id="bkTitle">Suas bancas</h2><div class="pick">';
+  for (const b of state.bancas || []) h += '<div class="pick-row' + (state.banca && b.id === state.banca.id ? " on" : "") + '"><button class="desc-btn" data-act="bancasel" data-id="' + esc(b.id) + '"><span class="t">' + esc(b.nome) + '</span><span class="c">código ' + esc(b.codigo) + "</span></button></div>";
+  return h + '</div><form class="sec" data-submit="entrar"><h3>Entrar em outra banca</h3><div class="inline"><div class="field"><label for="cCodigo">Código</label><input id="cCodigo" type="text" autocomplete="off" autocapitalize="characters" maxlength="12"></div><button class="btn" type="submit">Entrar</button></div></form>' +
+    '<form class="sec" data-submit="criar"><h3>Criar banca nova</h3><div class="inline"><div class="field"><label for="cNome">Nome</label><input id="cNome" type="text" maxlength="60" autocomplete="off"></div><button class="btn ghost" type="submit">Criar</button></div></form>' +
+    '<button class="btn ghost" data-act="close">Fechar</button></div>';
+}
+async function actBancas() {
+  state.sheet = { type: "bancas" };
+  renderSheet();
+  const r = await state.sb.from("bancas").select("id,nome,codigo,criado_por").order("criado_em");
+  if (r.error || !state.sheet || state.sheet.type !== "bancas") return;
+  state.bancas = r.data || [];
+  rerenderSheet();
+}
+function actBancaSel(b) {
+  const id = b.getAttribute("data-id");
+  for (const x of state.bancas || []) {
+    if (x.id !== id) continue;
+    state.sheet = null;
+    renderSheet();
+    if (state.banca && state.banca.id === id) return;
+    if (location.hash && location.hash !== "#feira") location.hash = "feira";
+    abrirBanca(x);
+  }
+}
+function sheetBancaNome() {
+  return '<form class="sheet" role="dialog" aria-modal="true" aria-labelledby="bnTitle" data-submit="bancanome" novalidate><h2 id="bnTitle">Nome da banca</h2>' + txt("bnNome", "Nome", state.banca.nome, "") +
+    '<div class="sheet-actions"><button class="btn ghost" type="button" data-act="close">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>';
+}
+function actBancaNome() { state.sheet = { type: "bancanome" }; renderSheet(); }
+async function salvarBancaNome() {
+  const nome = inputVal("bnNome").trim().slice(0, 60);
+  if (!nome) { toast("Dê um nome pra banca"); return; }
+  if (await renomearBanca(nome)) done("Nome da banca salvo");
+}
+async function actConvite() {
+  const b = state.banca, link = location.origin + location.pathname + "?convite=" + encodeURIComponent(b.codigo);
+  const texto = "Entra na banca " + b.nome + " pra gente registrar as vendas junto: " + link + " (código " + b.codigo + ")";
+  if (navigator.share) { try { await navigator.share({ title: b.nome, text: texto }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(texto); toast("Convite copiado. É só colar no WhatsApp."); }
+  catch (e) { toast("Passe o código " + b.codigo + " pra pessoa entrar."); }
+}
+async function actSairBanca(b) {
+  if (!arm(b, "Toque de novo pra sair da banca")) return;
+  const banca = state.banca;
+  const r = await state.sb.from("banca_membros").delete().eq("banca_id", banca.id).eq("user_id", state.uid);
+  if (r.error) { toast("Não deu pra sair (" + errMsg(r.error) + ")."); return; }
+  desconectarTempoReal();
+  lsSet("so:banca:" + state.uid, null);
+  state.banca = null; state.loaded = false; state.reg = emptyReg(); state.queue = {};
+  location.hash = "feira";
+  toast("Você saiu da banca " + banca.nome);
+  await carregarBancas(null);
+}
+
+/* ---------- Ações gerais ---------- */
+function arm(b, txtArm) {
+  if (b.getAttribute("data-armed") === "1") return true;
+  b.setAttribute("data-armed", "1");
+  b.setAttribute("data-old", b.textContent);
+  b.textContent = txtArm || "Toque de novo pra confirmar";
+  setTimeout(disarm.bind(null, b), 3500);
+  return false;
+}
+function disarm(b) { if (b.isConnected && b.getAttribute("data-armed") === "1") { b.removeAttribute("data-armed"); b.textContent = b.getAttribute("data-old"); } }
+function done(msg) { state.sheet = null; renderSheet(); renderView(); renderHeader(); if (msg) toast(msg); }
+function closeSheet() { state.sheet = null; if (state.step === null) state.draft = null; renderSheet(); }
+function actGoto(b) { const t = b.getAttribute("data-tab"); if (location.hash === "#" + t) onHash(); else location.hash = t; }
+function actFiltro(b) { state.filtro = b.getAttribute("data-v"); renderView(); }
+function actDia(b) { state.dia = b.getAttribute("data-v"); renderView(); }
+function actRecarregar() { state.loadErr = null; renderView(); if (state.banca) carregar(); else if (state.uid) carregarBancas(null); }
+function actSPessoa(b) { state.sheet[b.getAttribute("data-k")] = b.getAttribute("data-v"); pressOnly(b); }
+function actSDiv(b) { state.sheet.div = b.getAttribute("data-v"); pressOnly(b); }
+function actRowAdd(b) {
+  const sec = b.getAttribute("data-sec");
+  state.draft[sec].push(novaLinha(sec));
+  rerenderDraft();
+  const inputs = document.querySelectorAll('[data-bind^="l:' + sec + ":" + (state.draft[sec].length - 1) + ':"]');
+  if (inputs.length) inputs[0].focus();
+}
+function actRowDel(b) { state.draft[b.getAttribute("data-sec")].splice(parseInt(b.getAttribute("data-i"), 10), 1); rerenderDraft(); }
+function rerenderDraft() { if (state.sheet && state.sheet.type === "pessoas") rerenderSheet(); else renderView(); }
+function actWBack() { if (state.step > 0) { state.step -= 1; renderView(); window.scrollTo(0, 0); } }
+function actWNext() {
+  if (state.step < activeSteps().length - 1) { state.step += 1; renderView(); window.scrollTo(0, 0); return; }
+  concluirSetup();
+}
+async function modToggle(t) {
+  const k = t.getAttribute("data-mod"), cfg = clone(state.reg.config.config) || { id: "config" };
+  const m = mods();
+  if (m[k] === t.checked) return;
+  m[k] = t.checked;
+  cfg.modulos = m;
+  gravar("config", cfg);
+  renderHeader();
+  for (const x of MODS) if (x.k === k) toast((t.checked ? "Ligado: " : "Desligado: ") + x.t);
+}
+
+const SHEETS = {
+  venda: sheetVenda, produto: sheetProduto, maquina: sheetMaquina, feiras: sheetFeiras, feira: sheetFeira, custo: sheetCusto,
+  pessoas: sheetPessoas, eu: sheetEu, bancas: sheetBancas, bancanome: sheetBancaNome
+};
+const FECHA_FORA = { feiras: true, eu: true, bancas: true };
+function renderSheet() {
+  const root = document.getElementById("sheetRoot"), s = state.sheet;
+  if (!s || !SHEETS[s.type]) { root.innerHTML = ""; return; }
+  const inner = SHEETS[s.type]();
+  if (!inner) { state.sheet = null; root.innerHTML = ""; return; }
+  root.innerHTML = '<div class="overlay" id="overlay">' + inner + "</div>";
+  if (!s.focado) {
+    s.focado = true;
+    const first = root.querySelector('input[type="text"]:not([readonly]), input[type="email"]');
+    if (first && s.type !== "venda" && s.type !== "eu") first.focus();
+  }
+}
+
+const ACTIONS = {
+  vender: actVender, venda: actVenda, vvend: actVVend, vprod: actVProd, vavulso: actVAvulso, vitdel: actVItDel, vitdono: actVItDono, vqtd: actVQtd,
+  vdtipo: actVDTipo, vdia: actVDia, vpmeio: actVPMeio, vponde: actVPOnde, vpdel: actVPDel, vpagadd: actVPagAdd, vapagar: actVApagar,
+  prodnovo: actProdNovo, prod: actProd, proddel: actProdDel, maqnova: actMaqNova, maq: actMaq, maqinfinite: actMaqInfinite, maqdel: actMaqDel, simmaq: actSimMaq,
+  feiras: actFeiras, feirasel: actFeiraSel, feiranova: actFeiraNova, feiraedit: actFeiraEdit, feiradel: actFeiraDel,
+  custonovo: actCustoNovo, custo: actCusto, custodel: actCustoDel, feito: actFeito, encerrar: actEncerrar, reabrir: actReabrir, csv: actCsv,
+  pessoas: actPessoas, pessoassave: actPessoasSave, eu: actEu, eusel: actEuSel,
+  bancas: actBancas, bancasel: actBancaSel, bancanome: actBancaNome, convite: actConvite, sairbanca: actSairBanca,
+  spessoa: actSPessoa, sdiv: actSDiv, rowadd: actRowAdd, rowdel: actRowDel, wback: actWBack, wnext: actWNext,
+  goto: actGoto, filtro: actFiltro, dia: actDia, recarregar: actRecarregar,
+  authmode: actAuthMode, forgot: actForgot, sair: actSair, close: closeSheet
+};
+function onClick(ev) {
+  if (ev.target.id === "overlay") {
+    if (state.sheet && FECHA_FORA[state.sheet.type]) closeSheet();
+    return;
+  }
+  const b = ev.target.closest("[data-act]");
+  if (!b || b.disabled) return;
+  const fn = ACTIONS[b.getAttribute("data-act")];
+  if (fn) { ev.preventDefault(); fn(b, ev); }
+}
+function onBind(t, bind) {
+  if (!state.draft) return;
+  const p = bind.split(":");
+  if (p[0] === "m") { if (state.draft.modulos[p[1]] !== t.checked) { state.draft.modulos[p[1]] = t.checked; renderView(); } }
+  else if (p[0] === "f") state.draft[p[1]] = t.value;
+  else if (p[0] === "ff") state.draft.feira[p[1]] = t.value;
+  else if (p[0] === "l") { const row = state.draft[p[1]][parseInt(p[2], 10)]; if (row) row[p[3]] = t.value; }
+}
+function onFeiraPessoa(t) {
+  const alvo = state.step !== null && state.draft ? state.draft.feira : state.sheet;
+  if (!alvo || !alvo.part) return;
+  const fp = t.getAttribute("data-fp"), fe = t.getAttribute("data-fe");
+  if (fp) {
+    alvo.part[fp] = t.checked;
+    if (!t.checked) { alvo.pres[fp] = false; const o = document.querySelector('[data-fe="' + fp + '"]'); if (o) o.checked = false; }
+  } else {
+    alvo.pres[fe] = t.checked;
+    if (t.checked) { alvo.part[fe] = true; const o = document.querySelector('[data-fp="' + fe + '"]'); if (o) o.checked = true; }
+  }
+}
+function onVp(t, vp) {
+  const s = state.sheet, a = vp.split(":"), p = s.pags[parseInt(a[0], 10)];
+  if (!p) return;
+  if (a[1] === "valor") { p.valor = t.value; updateVendaCalc(); }
+  else if (a[1] === "parcelas") { const n = parseIntSafe(t.value, 1); if (n === p.parcelas) return; p.parcelas = n; p.fixa = false; rerenderSheet(); }
+  else if (a[1] === "repasse") { if (p.repasse === t.checked) return; p.repasse = t.checked; updateVendaCalc(); }
+}
+function onInput(ev) {
+  const t = ev.target;
+  if (!t.getAttribute) return;
+  if (t.getAttribute("data-mod")) { modToggle(t); return; }
+  if (t.getAttribute("data-fp") || t.getAttribute("data-fe")) { onFeiraPessoa(t); return; }
+  const bind = t.getAttribute("data-bind");
+  if (bind) { onBind(t, bind); return; }
+  if (t.id === "simValor") { state.sim.valor = t.value; setHtml("simTab", simTabela()); return; }
+  if (t.id === "pBusca") { state.pq = t.value; setHtml("pLista", listaProdutos()); return; }
+  const s = state.sheet;
+  if (!s) return;
+  const vi = t.getAttribute("data-vi"), vp = t.getAttribute("data-vp"), sk = t.getAttribute("data-s"), cr = t.getAttribute("data-cr");
+  if (vi) {
+    const p = vi.split(":"), it = s.itens[parseInt(p[0], 10)];
+    if (!it) return;
+    it[p[1]] = t.value;
+    if (p[1] === "preco") updateVendaCalc();
+  } else if (vp) onVp(t, vp);
+  else if (t.id === "vDesc") { s.dval = t.value; updateVendaCalc(); }
+  else if (t.id === "vBusca") { s.q = t.value; setHtml("vProds", prodChips(s)); }
+  else if (t.id === "vObs") s.obs = t.value;
+  else if (sk) s[sk] = t.value;
+  else if (cr) s.credito[parseInt(cr, 10)] = t.value;
+}
+function onSubmit(ev) {
+  ev.preventDefault();
+  const kind = ev.target.getAttribute("data-submit");
+  if (kind === "venda") saveVenda();
+  else if (kind === "produto") saveProduto();
+  else if (kind === "maquina") saveMaquina();
+  else if (kind === "feira") saveFeira();
+  else if (kind === "custo") saveCusto();
+  else if (kind === "eunovo") salvarEuNovo();
+  else if (kind === "bancanome") salvarBancaNome();
+  else if (kind === "entrar") entrarCodigo(inputVal("cCodigo"));
+  else if (kind === "criar") criarBanca(inputVal("cNome"));
+  else if (kind === "auth") doAuth(ev.target);
+  else if (kind === "newpass") doNewPass(ev.target);
+}
+function onKey(ev) { if (ev.key === "Escape" && state.sheet) closeSheet(); }
+function onHash() {
+  state.tab = tabFromHash();
+  if (state.sheet) { state.sheet = null; renderSheet(); }
+  renderHeader();
+  renderView();
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener("click", onClick);
+document.addEventListener("input", onInput);
+document.addEventListener("change", onInput);
+document.addEventListener("submit", onSubmit);
+document.addEventListener("keydown", onKey);
+window.addEventListener("hashchange", onHash);
+window.addEventListener("online", onOnline);
+window.addEventListener("offline", renderSync);
+document.addEventListener("visibilitychange", onVisible);
+start();
+}
+</script>
+</body>
+</html>
