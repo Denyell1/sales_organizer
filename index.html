@@ -1405,6 +1405,7 @@ function viewAjustes() {
   }
   h += '<button class="add" style="margin-top:10px" data-act="feiranova">+ Nova feira</button></section>';
   h += '<section class="card stack"><h2>Módulos</h2><p class="notice">Ligue só o que a banca usa. Desligar esconde o módulo, mas não apaga nada. Vale pra banca toda.</p>' + modsHtml(mods(), "mod") + "</section>";
+  h += instalarHtml();
   h += '<section class="card stack"><h2>Sua conta</h2><p class="notice">Entrou como <b>' + esc(state.email) + "</b>.</p>" +
     '<button class="btn ghost" data-act="bancas">Trocar de banca</button><button class="btn ghost" data-act="sair">Sair da conta</button></section>';
   h += '<section class="card stack"><h2>Sair da banca</h2><p class="notice">Você deixa de ver as vendas desta banca. Dá pra voltar com o código.</p><button class="btn danger" data-act="sairbanca">Sair desta banca</button></section>';
@@ -2192,6 +2193,27 @@ function renderSheet() {
   }
 }
 
+/* ---------- Instalar no celular ---------- */
+let pedidoInstalar = null;
+function instalado() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
+function ehIphone() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+function instalarHtml() {
+  if (instalado()) return "";
+  if (pedidoInstalar) return '<section class="card stack"><h2>Instalar o app</h2><p class="notice">Coloque o app na tela inicial e abra como um aplicativo, até sem internet.</p><button class="btn" data-act="instalar">Instalar</button></section>';
+  if (ehIphone()) return '<section class="card stack"><h2>Instalar no iPhone</h2><p class="notice">No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</p></section>';
+  return "";
+}
+function onInstalavel(ev) { ev.preventDefault(); pedidoInstalar = ev; if (state.tab === "ajustes") renderView(); }
+function onInstalado() { pedidoInstalar = null; toast("App instalado na tela inicial"); if (state.tab === "ajustes") renderView(); }
+async function actInstalar() {
+  const ev = pedidoInstalar;
+  if (!ev) return;
+  pedidoInstalar = null;
+  ev.prompt();
+  try { await ev.userChoice; } catch (e) { noop(); }
+  renderView();
+}
+
 const ACTIONS = {
   vender: actVender, venda: actVenda, vvend: actVVend, vprod: actVProd, vavulso: actVAvulso, vitdel: actVItDel, vitdono: actVItDono, vqtd: actVQtd,
   vdtipo: actVDTipo, vdia: actVDia, vpmeio: actVPMeio, vponde: actVPOnde, vpdel: actVPDel, vpagadd: actVPagAdd, vapagar: actVApagar,
@@ -2202,7 +2224,7 @@ const ACTIONS = {
   bancas: actBancas, bancasel: actBancaSel, bancanome: actBancaNome, convite: actConvite, sairbanca: actSairBanca,
   spessoa: actSPessoa, sdiv: actSDiv, rowadd: actRowAdd, rowdel: actRowDel, wback: actWBack, wnext: actWNext,
   goto: actGoto, filtro: actFiltro, dia: actDia, recarregar: actRecarregar,
-  authmode: actAuthMode, forgot: actForgot, sair: actSair, close: closeSheet
+  authmode: actAuthMode, forgot: actForgot, sair: actSair, instalar: actInstalar, close: closeSheet
 };
 function onClick(ev) {
   if (ev.target.id === "overlay") {
@@ -2295,6 +2317,8 @@ document.addEventListener("change", onInput);
 document.addEventListener("submit", onSubmit);
 document.addEventListener("keydown", onKey);
 window.addEventListener("hashchange", onHash);
+window.addEventListener("beforeinstallprompt", onInstalavel);
+window.addEventListener("appinstalled", onInstalado);
 window.addEventListener("online", onOnline);
 window.addEventListener("offline", renderSync);
 document.addEventListener("visibilitychange", onVisible);
